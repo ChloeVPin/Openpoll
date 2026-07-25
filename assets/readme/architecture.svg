@@ -3,74 +3,74 @@
   <desc id="arch-desc">Four-stage lifecycle: Poll Creation, Anonymous Voting, Realtime Sync, and Auto Deletion.</desc>
   <defs>
     <linearGradient id="pipe-bg" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#090D16"/>
-      <stop offset="100%" stop-color="#111827"/>
+      <stop offset="0%" stop-color="#FCFEFF"/>
+      <stop offset="100%" stop-color="#F4F8FC"/>
     </linearGradient>
   </defs>
 
   <rect width="1200" height="200" rx="16" fill="url(#pipe-bg)"/>
-  <rect width="1200" height="200" rx="16" fill="none" stroke="#3FCF8E" stroke-width="1.5" stroke-opacity="0.3"/>
+  <rect width="1200" height="200" rx="16" fill="none" stroke="#1A83DB" stroke-width="1.5" stroke-opacity="0.25"/>
 
   <!-- Step 1: Creation -->
   <g transform="translate(30, 32)">
-    <rect width="245" height="136" rx="12" fill="#111827" stroke="#3FCF8E" stroke-width="1.5"/>
-    <rect x="14" y="14" width="30" height="30" rx="6" fill="#3FCF8E" fill-opacity="0.2" stroke="#3FCF8E" stroke-width="1"/>
-    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#3FCF8E" text-anchor="middle">1</text>
+    <rect width="245" height="136" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <rect x="14" y="14" width="30" height="30" rx="6" fill="#1A83DB" fill-opacity="0.1" stroke="#1A83DB" stroke-width="1"/>
+    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#1A83DB" text-anchor="middle">1</text>
 
-    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F3F4F6">POLL CREATION</text>
-    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">3-step wizard with admin</text>
-    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">token &amp; optional password</text>
-    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#3FCF8E">Next.js Server Actions</text>
+    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#09090B">POLL CREATION</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">3-step wizard with admin</text>
+    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">token &amp; optional password</text>
+    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#1A83DB">Next.js Server Actions</text>
   </g>
 
   <!-- Arrow 1 to 2 -->
   <g transform="translate(285, 86)">
-    <path d="M 0 15 L 18 15 M 13 9 L 19 15 L 13 21" fill="none" stroke="#3FCF8E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 0 15 L 18 15 M 13 9 L 19 15 L 13 21" fill="none" stroke="#1A83DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
   <!-- Step 2: Voting -->
   <g transform="translate(315, 32)">
-    <rect width="245" height="136" rx="12" fill="#111827" stroke="#06B6D4" stroke-width="1.5"/>
-    <rect x="14" y="14" width="30" height="30" rx="6" fill="#06B6D4" fill-opacity="0.2" stroke="#06B6D4" stroke-width="1"/>
-    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#06B6D4" text-anchor="middle">2</text>
+    <rect width="245" height="136" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <rect x="14" y="14" width="30" height="30" rx="6" fill="#1A83DB" fill-opacity="0.1" stroke="#1A83DB" stroke-width="1"/>
+    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#1A83DB" text-anchor="middle">2</text>
 
-    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F3F4F6">ANONYMOUS VOTING</text>
-    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">Zero-account friction with</text>
-    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">fingerprint anti-fraud protection</text>
-    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#06B6D4">Row Level Security</text>
+    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#09090B">ANONYMOUS VOTING</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">Zero-account friction with</text>
+    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">fingerprint anti-fraud protection</text>
+    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#1A83DB">Row Level Security</text>
   </g>
 
   <!-- Arrow 2 to 3 -->
   <g transform="translate(570, 86)">
-    <path d="M 0 15 L 18 15 M 13 9 L 19 15 L 13 21" fill="none" stroke="#3FCF8E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 0 15 L 18 15 M 13 9 L 19 15 L 13 21" fill="none" stroke="#1A83DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
   <!-- Step 3: Realtime -->
   <g transform="translate(600, 32)">
-    <rect width="265" height="136" rx="12" fill="#111827" stroke="#3FCF8E" stroke-width="1.5"/>
-    <rect x="14" y="14" width="30" height="30" rx="6" fill="#3FCF8E" fill-opacity="0.2" stroke="#3FCF8E" stroke-width="1"/>
-    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#3FCF8E" text-anchor="middle">3</text>
+    <rect width="265" height="136" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <rect x="14" y="14" width="30" height="30" rx="6" fill="#1A83DB" fill-opacity="0.1" stroke="#1A83DB" stroke-width="1"/>
+    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#1A83DB" text-anchor="middle">3</text>
 
-    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F3F4F6">REALTIME SYNC</text>
-    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">Instant vote broadcasts &amp;</text>
-    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">live result chart updates</text>
-    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#3FCF8E">Supabase Realtime pub/sub</text>
+    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#09090B">REALTIME SYNC</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">Instant vote broadcasts &amp;</text>
+    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">live result chart updates</text>
+    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#1A83DB">Supabase Realtime pub/sub</text>
   </g>
 
   <!-- Arrow 3 to 4 -->
   <g transform="translate(875, 86)">
-    <path d="M 0 15 L 18 15 M 13 9 L 19 15 L 13 21" fill="none" stroke="#3FCF8E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 0 15 L 18 15 M 13 9 L 19 15 L 13 21" fill="none" stroke="#1A83DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
   <!-- Step 4: Auto Deletion -->
   <g transform="translate(905, 32)">
-    <rect width="265" height="136" rx="12" fill="#111827" stroke="#06B6D4" stroke-width="1.5"/>
-    <rect x="14" y="14" width="30" height="30" rx="6" fill="#06B6D4" fill-opacity="0.2" stroke="#06B6D4" stroke-width="1"/>
-    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#06B6D4" text-anchor="middle">4</text>
+    <rect width="265" height="136" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <rect x="14" y="14" width="30" height="30" rx="6" fill="#1A83DB" fill-opacity="0.1" stroke="#1A83DB" stroke-width="1"/>
+    <text x="29" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800" fill="#1A83DB" text-anchor="middle">4</text>
 
-    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#F3F4F6">AUTO DELETION</text>
-    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">Permanent physical purge</text>
-    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#9CA3AF">on expiry (max 14 days)</text>
-    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#06B6D4">Postgres pg_cron schedule</text>
+    <text x="54" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#09090B">AUTO DELETION</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">Permanent physical purge</text>
+    <text x="14" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#71717A">on expiry (max 14 days)</text>
+    <text x="14" y="112" font-family="ui-monospace, monospace" font-size="12" fill="#1A83DB">Postgres pg_cron schedule</text>
   </g>
 </svg>
