@@ -6,11 +6,7 @@
   <p>Free, open-source polling. No accounts, no ads, no tracking.</p>
 
   <p>
-    <a href="https://openpollapp.vercel.app"> <img src="https://img.shields.io/badge/website-openpollapp.vercel.app-1A83DB" alt="Website" /> </a>
-    <a href="https://nextjs.org"> <img src="https://img.shields.io/badge/Next.js-16-09090B" alt="Next.js 16" /> </a>
-    <a href="https://supabase.com"> <img src="https://img.shields.io/badge/Supabase-Postgres%20%7C%20Realtime-3FCF8E" alt="Supabase" /> </a>
-    <a href="https://tailwindcss.com"> <img src="https://img.shields.io/badge/Tailwind-v4-06B6D4" alt="Tailwind CSS" /> </a>
-    <a href="LICENSE"> <img src="https://img.shields.io/badge/license-MIT-1A83DB" alt="License" /> </a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license" /></a>
   </p>
 </div>
 
