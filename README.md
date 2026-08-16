@@ -192,4 +192,3 @@ Open [http://localhost:3000](http://localhost:3000) to view the application.
 ## License & Contributing
 
 - **License**: Released under the [MIT License](LICENSE).
-- **Official Deployment**: [openpollapp.vercel.app](https://openpollapp.vercel.app)
