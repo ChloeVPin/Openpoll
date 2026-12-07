@@ -11,20 +11,13 @@ npm install
 npm run dev
 ```
 
-Set the Supabase values in `.env.local` before using a connected database:
+Set the Supabase values in `.env.local`:
 
 ```sh
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SECRET_KEY=
+cp .env.example .env.local
 ```
 
-Optional rate limiting with Upstash Redis:
-
-```sh
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-```
+Upstash is optional and only used for vote rate limiting.
 
 ## Verify
 
