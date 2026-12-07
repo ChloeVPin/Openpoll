@@ -1,28 +1,40 @@
+<img src="public/logo.svg" alt="Open Poll" width="64">
+
 # Open Poll
 
-Open Poll is a web application for creating and sharing temporary polls without an account. Polls and votes are stored in Supabase, and clients can receive live result updates through Supabase Realtime.
+Free, open-source polling. Create a poll, share the link, and watch results update live. No account, no ads, no tracking.
 
-The implementation uses a browser fingerprint to limit repeated votes for a poll. Database cleanup and rate limits depend on the configured migrations and scheduled jobs.
-
-## Run locally
+## Run
 
 ```sh
 npm install
 npm run dev
 ```
 
-Create the environment values expected by the application before using a connected database. The exact schema and policies live in [supabase/](supabase/).
+Set the Supabase values in `.env.local` before using a connected database:
 
-## Verify a change
+```sh
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=
+```
+
+Optional rate limiting with Upstash Redis:
+
+```sh
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+```
+
+## Verify
 
 ```sh
 npm run lint
 npm run build
-npm test
 ```
 
-Check the server actions, database policies, and expiration job together when changing poll creation, voting, or administration. A local UI run without Supabase configuration does not prove the connected production flow.
+When changing poll creation, voting, or administration, check the server actions, database policies, and expiration together. A local UI run without Supabase does not prove the connected flow.
 
 ## License
 
-Open Poll is available under the [MIT license](LICENSE).
+[MIT](LICENSE)
