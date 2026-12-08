@@ -122,8 +122,8 @@ export function AdminClient({
 
   if (!token) {
     return (
-      <div className="min-h-dvh flex flex-col bg-[#fcfeff] text-zinc-950">
-        <header className="flex h-20 items-center px-6 lg:px-12 border-b border-zinc-200 bg-[#fcfeff]/85">
+      <div className="min-h-dvh flex flex-col bg-background text-zinc-950">
+        <header className="flex h-20 items-center px-6 lg:px-12 border-b border-zinc-200 bg-background/85">
           <Link
             href="/"
             className="flex items-center gap-1.5 hover:opacity-80 transition-all cursor-pointer"
@@ -161,7 +161,7 @@ export function AdminClient({
                 <Button
                   type="submit"
                   disabled={isAuthenticating}
-                  className="w-full h-12 bg-[#1a83db] hover:bg-[#1a83db]/90 text-white rounded-xl"
+                  className="w-full h-12 bg-primary hover:bg-primary/90 text-white rounded-xl"
                 >
                   {isAuthenticating ? "Verifying..." : "Unlock"}
                 </Button>
@@ -185,8 +185,8 @@ export function AdminClient({
     : false;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fcfeff] text-zinc-950">
-      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-[#fcfeff]/80 backdrop-blur-md border-b border-zinc-200">
+    <div className="min-h-dvh flex flex-col bg-background text-zinc-950">
+      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-background/80 backdrop-blur-md border-b border-zinc-200">
         <div className="flex items-center gap-4">
           <Link
             href={`/p/${slug}`}
@@ -216,7 +216,7 @@ export function AdminClient({
           {/* Status Card */}
           <div className="bg-white border border-zinc-200 rounded-3xl p-6 shadow-sm flex flex-col h-full">
             <h3 className="font-semibold text-zinc-950 mb-4 flex items-center gap-2 shrink-0">
-              <Clock className="size-5 text-[#1a83db]" /> Lifecycle
+              <Clock className="size-5 text-primary" /> Lifecycle
             </h3>
             <div className="flex-1 flex flex-col">
               <div className="space-y-4">

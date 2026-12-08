@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { BotIdClient } from "botid/client";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,7 +21,9 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://openpollapp.vercel.app"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
   title: "Open Poll - Free, Real-Time Minimalist Polling",
   description:
     "Create free, real-time polls in seconds. The best open-source alternative to StrawPoll with a minimalist, beautiful design.",
@@ -62,13 +63,6 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col selection:bg-primary selection:text-primary-foreground">
         <Providers>
-          <BotIdClient
-            protect={[
-              { path: "/api/vote", method: "POST" },
-              { path: "/create", method: "POST" },
-              { path: "/p/*/admin", method: "POST" },
-            ]}
-          />
           {children}
         </Providers>
       </body>

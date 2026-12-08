@@ -5,15 +5,8 @@ import { CreatePollSchema, CreatePollInput } from "@/lib/types";
 import { nanoid } from "nanoid";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
-import { checkBotId } from "botid/server";
 
 export async function createPollAction(data: CreatePollInput) {
-  // Vercel BotID verification
-  const { isBot } = await checkBotId();
-  if (isBot) {
-    return { error: "Access denied. Bot activity detected." };
-  }
-
   const result = CreatePollSchema.safeParse(data);
   if (!result.success) {
     return { error: "Invalid data" };
@@ -153,12 +146,6 @@ export async function deletePollAction(
   admin_token?: string | null,
   password?: string | null,
 ) {
-  // Vercel BotID verification
-  const { isBot } = await checkBotId();
-  if (isBot) {
-    return { error: "Access denied. Bot activity detected." };
-  }
-
   const isAuthorized = await verifyAdminAccess(slug, admin_token, password);
   if (!isAuthorized) return { error: "Unauthorized" };
 

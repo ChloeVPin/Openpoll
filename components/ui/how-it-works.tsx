@@ -55,7 +55,7 @@ export function HowItWorks() {
                 className={cn(
                   "size-16 rounded-full border-2 flex items-center justify-center text-xl font-bold md:mb-6 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0 z-10",
                   isActive
-                    ? "bg-[#e8f3fc] border-[#1a83db]/40 text-[#1a83db] scale-110"
+                    ? "bg-[#e8f3fc] border-primary/40 text-primary scale-110"
                     : "bg-white border-zinc-200 text-zinc-950 scale-100",
                 )}
               >

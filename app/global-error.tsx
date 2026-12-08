@@ -38,7 +38,7 @@ export default function GlobalError({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col selection:bg-primary selection:text-primary-foreground bg-[#fcfeff]">
+      <body className="min-h-full flex flex-col selection:bg-primary selection:text-primary-foreground bg-background">
         <div className="min-h-dvh flex flex-col items-center justify-center p-6 text-center gap-6 relative">
           <div className="absolute inset-0 bg-red-500/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
           <div className="relative z-10 flex flex-col items-center gap-6 max-w-md">

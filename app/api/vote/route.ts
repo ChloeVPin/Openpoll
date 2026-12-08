@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { checkBotId } from "botid/server";
 
 // Initialize Redis only if env vars are present (fallback to no rate limit for local dev if missing)
 const redis =
@@ -23,15 +22,6 @@ const ratelimit = redis
 
 export async function POST(req: Request) {
   try {
-    // Vercel BotID verification
-    const { isBot } = await checkBotId();
-    if (isBot) {
-      return NextResponse.json(
-        { error: "Access denied. Bot activity detected." },
-        { status: 403 },
-      );
-    }
-
     const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
 
     if (ratelimit) {
