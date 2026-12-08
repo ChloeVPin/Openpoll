@@ -19,9 +19,6 @@ import {
   Settings2,
   Copy,
   HelpCircle,
-  ChevronDown,
-  Check,
-  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -43,7 +40,6 @@ export default function CreatePoll() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const optionsContainerRef = useRef<HTMLDivElement>(null);
-  const [isDurationOpen, setIsDurationOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
 
   useEffect(() => {
@@ -52,24 +48,12 @@ export default function CreatePoll() {
     }
   }, [step]);
 
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsDurationOpen(false);
-    };
-    if (isDurationOpen) {
-      document.addEventListener("keydown", handleEscape);
-    }
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isDurationOpen]);
-
   const {
     register,
     control,
     handleSubmit,
     trigger,
     formState: { errors },
-    watch,
-    setValue,
   } = useForm<CreatePollInput>({
     resolver: zodResolver(CreatePollSchema),
     defaultValues: {
@@ -139,8 +123,8 @@ export default function CreatePoll() {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fcfeff] text-zinc-950 overflow-x-hidden selection:bg-[#1a83db]/20 selection:text-zinc-950">
-      <header className="sticky top-0 z-50 flex h-16 items-center px-8 lg:px-16 w-full bg-[#fcfeff]/80 backdrop-blur-md border-b border-zinc-200">
+    <div className="min-h-dvh flex flex-col bg-background text-zinc-950 overflow-x-hidden selection:bg-primary/20 selection:text-zinc-950">
+      <header className="sticky top-0 z-50 flex h-16 items-center px-8 lg:px-16 w-full bg-background/80 backdrop-blur-md border-b border-zinc-200">
         <Link
           href="/"
           className="flex items-center gap-1.5 hover:opacity-80 active:scale-[0.98] transition-all cursor-pointer"
@@ -153,7 +137,7 @@ export default function CreatePoll() {
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center p-6 relative">
-        <div className="absolute inset-0 bg-[#1a83db]/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
+        <div className="absolute inset-0 bg-primary/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
 
         <div className="w-full max-w-2xl relative z-10">
           {successData ? (
@@ -241,7 +225,7 @@ export default function CreatePoll() {
               <div className="flex w-full gap-4">
                 <Button
                   type="button"
-                  className="flex-1 h-12 rounded-xl bg-[#1a83db] text-white hover:bg-[#1a83db]/90 font-semibold shadow-none"
+                  className="flex-1 h-12 rounded-xl bg-primary text-white hover:bg-primary/90 font-semibold shadow-none"
                   onClick={() => router.push(`/p/${successData.slug}`)}
                 >
                   View Poll
@@ -268,7 +252,7 @@ export default function CreatePoll() {
                   <div className="absolute left-10 right-10 top-5 h-[1px] -z-10">
                     <div className="absolute inset-0 bg-zinc-200/40" />
                     <div
-                      className="absolute left-0 top-0 bottom-0 bg-[#1a83db] transition-all duration-500 ease-in-out"
+                      className="absolute left-0 top-0 bottom-0 bg-primary transition-all duration-500 ease-in-out"
                       style={{ width: `${((step - 1) / 2) * 100}%` }}
                     />
                   </div>
@@ -285,10 +269,10 @@ export default function CreatePoll() {
                           className={cn(
                             "size-10 rounded-full flex items-center justify-center border-2 transition-all duration-300",
                             isActive
-                              ? "border-[#1a83db] bg-[#fcfeff] text-[#1a83db] shadow-[0_0_0_4px_rgba(26,131,219,0.08)] scale-105"
+                              ? "border-primary bg-background text-primary shadow-[0_0_0_4px_rgba(26,131,219,0.08)] scale-105"
                               : isPassed
-                                ? "border-[#1a83db] bg-[#1a83db] text-white"
-                                : "border-zinc-200 bg-[#fcfeff] text-zinc-400",
+                                ? "border-primary bg-primary text-white"
+                                : "border-zinc-200 bg-background text-zinc-400",
                           )}
                         >
                           {isPassed ? (
@@ -301,7 +285,7 @@ export default function CreatePoll() {
                           className={cn(
                             "text-[10px] sm:text-xs uppercase tracking-widest transition-all duration-300",
                             isActive
-                              ? "text-[#1a83db] font-bold"
+                              ? "text-primary font-bold"
                               : isPassed
                                 ? "text-zinc-700 font-semibold"
                                 : "text-zinc-400 font-medium",
@@ -358,7 +342,7 @@ export default function CreatePoll() {
                               autoFocus
                               placeholder="e.g. What is your favorite framework?"
                               className={cn(
-                                "text-2xl h-20 px-8 rounded-2xl bg-zinc-50/50 border-zinc-200 shadow-sm focus-visible:ring-[#1a83db]",
+                                "text-2xl h-20 px-8 rounded-2xl bg-zinc-50/50 border-zinc-200 shadow-sm focus-visible:ring-primary",
                                 errors.question &&
                                   "border-red-500 focus-visible:ring-red-500",
                               )}
@@ -418,7 +402,7 @@ export default function CreatePoll() {
                                       autoFocus={index === focusedIndex}
                                       placeholder={`Option ${index + 1}`}
                                       className={cn(
-                                        "min-h-[4rem] h-16 py-4 px-6 pr-14 text-lg rounded-xl bg-zinc-50/50 border-zinc-200 shadow-sm focus-visible:ring-[#1a83db]",
+                                        "min-h-[4rem] h-16 py-4 px-6 pr-14 text-lg rounded-xl bg-zinc-50/50 border-zinc-200 shadow-sm focus-visible:ring-primary",
                                         errors.options?.[index]?.text &&
                                           "border-red-500",
                                       )}
@@ -529,7 +513,7 @@ export default function CreatePoll() {
                                       id="is_public"
                                       checked={field.value}
                                       onCheckedChange={field.onChange}
-                                      className="data-[state=checked]:bg-[#1a83db] scale-95"
+                                      className="data-[state=checked]:bg-primary scale-95"
                                     />
                                   )}
                                 />
@@ -555,7 +539,7 @@ export default function CreatePoll() {
                                       id="allow_multiple"
                                       checked={field.value}
                                       onCheckedChange={field.onChange}
-                                      className="data-[state=checked]:bg-[#1a83db] scale-95"
+                                      className="data-[state=checked]:bg-primary scale-95"
                                     />
                                   )}
                                 />
@@ -579,26 +563,18 @@ export default function CreatePoll() {
                                   control={control}
                                   name="duration_hours"
                                   render={({ field }) => (
-                                    <button
-                                      type="button"
-                                      onClick={() => setIsDurationOpen(true)}
-                                      className="flex min-h-[3.5rem] w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-5 py-3 text-base text-zinc-950 font-medium shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#1a83db] active:scale-[0.99] cursor-pointer"
-                                    >
-                                      <span>
-                                        {field.value === 1
-                                          ? "1 Hour"
-                                          : field.value === 24
-                                            ? "24 Hours"
-                                            : field.value === 72
-                                              ? "3 Days"
-                                              : field.value === 168
-                                                ? "7 Days"
-                                                : field.value === 336
-                                                  ? "14 Days (Max)"
-                                                  : "Select Duration"}
-                                      </span>
-                                      <ChevronDown className="size-5 text-zinc-500" />
-                                    </button>
+                                    <CustomSelect
+                                      id="duration_hours"
+                                      value={field.value}
+                                      onChange={field.onChange}
+                                      options={[
+                                        { value: 1, label: "1 Hour" },
+                                        { value: 24, label: "24 Hours" },
+                                        { value: 72, label: "3 Days" },
+                                        { value: 168, label: "7 Days" },
+                                        { value: 336, label: "14 Days (Max)" },
+                                      ]}
+                                    />
                                   )}
                                 />
                               </div>
@@ -622,7 +598,7 @@ export default function CreatePoll() {
                                   id="admin_password"
                                   type="password"
                                   placeholder="Password (optional)..."
-                                  className="min-h-[3.5rem] px-5 py-3 rounded-xl bg-white border-zinc-200 focus-visible:ring-[#1a83db] text-base shadow-sm"
+                                  className="min-h-[3.5rem] px-5 py-3 rounded-xl bg-white border-zinc-200 focus-visible:ring-primary text-base shadow-sm"
                                   {...register("admin_password")}
                                 />
                               </div>
@@ -652,7 +628,7 @@ export default function CreatePoll() {
                         key="continue-button"
                         type="button"
                         onClick={nextStep}
-                        className="h-12 px-8 rounded-xl bg-[#1a83db] text-white hover:bg-[#1a83db]/90 font-semibold shadow-none active:scale-95 transition-all"
+                        className="h-12 px-8 rounded-xl bg-primary text-white hover:bg-primary/90 font-semibold shadow-none active:scale-95 transition-all"
                       >
                         Continue <ArrowRight className="size-4 ml-2" />
                       </Button>
@@ -661,7 +637,7 @@ export default function CreatePoll() {
                         key="submit-button"
                         type="submit"
                         disabled={isSubmitting}
-                        className="h-12 px-8 rounded-xl bg-[#1a83db] text-white hover:bg-[#1a83db]/90 font-semibold shadow-none active:scale-95 transition-all"
+                        className="h-12 px-8 rounded-xl bg-primary text-white hover:bg-primary/90 font-semibold shadow-none active:scale-95 transition-all"
                       >
                         {isSubmitting ? "Creating..." : "Create Poll"}{" "}
                         <CheckCircle2 className="size-4 ml-2" />
@@ -674,78 +650,6 @@ export default function CreatePoll() {
           )}
         </div>
       </main>
-
-      <AnimatePresence>
-        {isDurationOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            {/* Backdrop: Light blur */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setIsDurationOpen(false)}
-              className="absolute inset-0 bg-white/20 backdrop-blur-md"
-            />
-
-            {/* Modal Card */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}
-              className="relative w-full max-w-sm rounded-[2rem] border border-zinc-200/60 bg-white p-6 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.12)] flex flex-col gap-4 z-10"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-zinc-950">
-                  Select Duration
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setIsDurationOpen(false)}
-                  className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                {[
-                  { value: 1, label: "1 Hour" },
-                  { value: 24, label: "24 Hours" },
-                  { value: 72, label: "3 Days" },
-                  { value: 168, label: "7 Days" },
-                  { value: 336, label: "14 Days (Max)" },
-                ].map((option) => {
-                  const isSelected = option.value === watch("duration_hours");
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => {
-                        setValue("duration_hours", option.value);
-                        setIsDurationOpen(false);
-                      }}
-                      className={cn(
-                        "flex w-full items-center justify-between rounded-xl px-4 py-3 text-base text-zinc-700 font-semibold transition-all hover:bg-zinc-50 hover:text-zinc-950 cursor-pointer text-left active:scale-[0.99]",
-                        isSelected &&
-                          "bg-[#1a83db]/5 text-[#1a83db] hover:bg-[#1a83db]/10 hover:text-[#1a83db]",
-                      )}
-                    >
-                      <span>{option.label}</span>
-                      {isSelected && (
-                        <div className="size-5 rounded-full bg-[#1a83db] flex items-center justify-center animate-in scale-in duration-200">
-                          <Check className="size-3 text-white stroke-[3px]" />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
