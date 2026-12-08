@@ -159,8 +159,8 @@ export default function PollViewer({
   // Expired poll view
   if (isExpired) {
     return (
-      <div className="min-h-dvh flex flex-col bg-[#fcfeff] text-zinc-950 overflow-x-hidden selection:bg-[#1a83db]/20 selection:text-zinc-950">
-        <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-[#fcfeff]/80 backdrop-blur-md border-b border-zinc-200">
+      <div className="min-h-dvh flex flex-col bg-background text-zinc-950 overflow-x-hidden selection:bg-primary/20 selection:text-zinc-950">
+        <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-background/80 backdrop-blur-md border-b border-zinc-200">
           <Breadcrumbs items={[{ label: poll.question || "Poll" }]} />
         </header>
         <main className="flex-1 flex items-center justify-center p-6 relative">
@@ -195,12 +195,12 @@ export default function PollViewer({
     : votes.length;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fcfeff] text-zinc-950 overflow-x-hidden selection:bg-[#1a83db]/20 selection:text-zinc-950">
-      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-[#fcfeff]/80 backdrop-blur-md border-b border-zinc-200">
+    <div className="min-h-dvh flex flex-col bg-background text-zinc-950 overflow-x-hidden selection:bg-primary/20 selection:text-zinc-950">
+      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-background/80 backdrop-blur-md border-b border-zinc-200">
         <Breadcrumbs items={[{ label: poll.question || "Poll" }]} />
       </header>
       <main className="flex-1 flex flex-col items-center justify-center p-6 relative">
-        <div className="absolute inset-0 bg-[#1a83db]/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
+        <div className="absolute inset-0 bg-primary/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
         <div className="w-full max-w-3xl bg-white/70 backdrop-blur-xl border border-zinc-200/60 rounded-[3rem] p-12 md:p-16 lg:p-20 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,1)] relative z-10">
           <div className="mb-14 text-center">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-zinc-950 leading-tight mb-6">
@@ -235,7 +235,7 @@ export default function PollViewer({
                       className="relative min-h-[5.5rem] py-5 w-full bg-zinc-50 rounded-[1.25rem] overflow-hidden flex items-center px-8 border border-zinc-200/50"
                     >
                       <motion.div
-                        className="absolute inset-y-0 left-0 bg-[#1a83db]/20 origin-left"
+                        className="absolute inset-y-0 left-0 bg-primary/20 origin-left"
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{
@@ -282,7 +282,7 @@ export default function PollViewer({
                     className={cn(
                       "group flex items-center justify-between p-8 rounded-[1.25rem] border transition-all cursor-pointer active:scale-[0.99]",
                       isSelected
-                        ? "bg-[#1a83db]/5 border-[#1a83db]"
+                        ? "bg-primary/5 border-primary"
                         : "bg-white/50 border-zinc-200/60 hover:bg-white hover:border-zinc-300",
                     )}
                   >
@@ -290,8 +290,8 @@ export default function PollViewer({
                       className={cn(
                         "text-xl leading-snug break-words font-medium transition-colors pr-4",
                         isSelected
-                          ? "text-[#1a83db]"
-                          : "text-zinc-950 group-hover:text-[#1a83db]",
+                          ? "text-primary"
+                          : "text-zinc-950 group-hover:text-primary",
                       )}
                     >
                       {option.text}
@@ -301,8 +301,8 @@ export default function PollViewer({
                         "size-7 shrink-0 border-2 transition-colors flex items-center justify-center",
                         poll.allow_multiple ? "rounded-md" : "rounded-full",
                         isSelected
-                          ? "border-[#1a83db] bg-[#1a83db] text-white"
-                          : "border-zinc-300 group-hover:border-[#1a83db] bg-white",
+                          ? "border-primary bg-primary text-white"
+                          : "border-zinc-300 group-hover:border-primary bg-white",
                       )}
                     >
                       {isSelected && <Check className="size-4" />}
@@ -322,7 +322,7 @@ export default function PollViewer({
               <Button
                 onClick={() => handleVote(selectedOptions)}
                 disabled={selectedOptions.length === 0 || isVoting}
-                className="w-full sm:w-auto min-w-[200px] h-14 text-lg font-semibold rounded-xl bg-[#1a83db] text-white hover:bg-[#1a83db]/90 shadow-none"
+                className="w-full sm:w-auto min-w-[200px] h-14 text-lg font-semibold rounded-xl bg-primary text-white hover:bg-primary/90 shadow-none"
               >
                 {isVoting ? "Submitting..." : "Cast Vote"}
               </Button>

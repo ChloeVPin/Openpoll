@@ -110,7 +110,7 @@ export function HeroMock() {
                   className="relative h-14 w-full bg-zinc-50 rounded-2xl overflow-hidden flex items-center px-4 border border-zinc-200/50"
                 >
                   <motion.div
-                    className="absolute inset-y-0 left-0 bg-[#1a83db]/20 origin-left"
+                    className="absolute inset-y-0 left-0 bg-primary/20 origin-left"
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
                     transition={{
@@ -144,7 +144,7 @@ export function HeroMock() {
                 className={cn(
                   "group flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer active:scale-[0.98]",
                   isSelected
-                    ? "border-[#1a83db]/30 bg-[#1a83db]/5"
+                    ? "border-primary/30 bg-primary/5"
                     : "border-zinc-200/60 bg-white/50 hover:bg-white hover:border-zinc-300",
                 )}
               >
@@ -162,14 +162,14 @@ export function HeroMock() {
                   className={cn(
                     "size-5 rounded-full border-[1.5px] transition-colors flex items-center justify-center bg-white",
                     isSelected
-                      ? "border-[#1a83db]"
-                      : "border-zinc-300 group-hover:border-[#1a83db]/40",
+                      ? "border-primary"
+                      : "border-zinc-300 group-hover:border-primary/40",
                   )}
                 >
                   {isSelected && (
                     <motion.div
                       layoutId="selected-dot"
-                      className="size-2.5 rounded-full bg-[#1a83db]"
+                      className="size-2.5 rounded-full bg-primary"
                     />
                   )}
                 </div>
@@ -181,7 +181,7 @@ export function HeroMock() {
 
       {!hasVoted && (
         <Button
-          className="w-full rounded-xl h-12 text-base font-semibold bg-[#1a83db] text-white hover:bg-[#1a83db]/90 active:scale-[0.98] transition-all shadow-none"
+          className="w-full rounded-xl h-12 text-base font-semibold bg-primary text-white hover:bg-primary/90 active:scale-[0.98] transition-all shadow-none"
           onClick={handleVote}
           disabled={!selected || isVoting}
         >

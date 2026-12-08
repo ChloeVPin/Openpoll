@@ -82,25 +82,6 @@ function TiltCard({
 }
 
 // SVG Logos for Social Proof
-function LogoVercel({
-  className,
-  height,
-  ...props
-}: React.SVGProps<SVGSVGElement> & { height?: number }) {
-  return (
-    <svg
-      viewBox="0 0 75 65"
-      fill="currentColor"
-      height={height}
-      className={className}
-      style={{ height: height ? `${height}px` : undefined, width: "auto" }}
-      {...props}
-    >
-      <path d="M37.593 0L75.187 65H0L37.593 0Z" />
-    </svg>
-  );
-}
-
 function LogoNextjs({
   className,
   height,
@@ -304,9 +285,9 @@ const fadeUpItem = {
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-dvh bg-[#fcfeff] text-zinc-950 selection:bg-[#1a83db]/20 selection:text-zinc-950 overflow-x-hidden">
+    <div className="flex flex-col min-h-dvh bg-background text-zinc-950 selection:bg-primary/20 selection:text-zinc-950 overflow-x-hidden">
       {/* Navigation */}
-      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-[#fcfeff]/80 backdrop-blur-md border-b border-zinc-200">
+      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-background/80 backdrop-blur-md border-b border-zinc-200">
         <Link
           href="/"
           className="flex items-center gap-1.5 hover:opacity-80 active:scale-[0.98] transition-all cursor-pointer"
@@ -321,7 +302,7 @@ export default function Home() {
             href="/create"
             className={cn(
               buttonVariants({ size: "sm" }),
-              "font-semibold bg-[#1a83db] text-white hover:bg-[#1a83db]/90 h-9 px-5 active:scale-[0.98] transition-all",
+              "font-semibold bg-primary text-white hover:bg-primary/90 h-9 px-5 active:scale-[0.98] transition-all",
             )}
           >
             Create Poll
@@ -360,7 +341,7 @@ export default function Home() {
                 href="/create"
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "w-full sm:w-auto font-semibold min-h-[4rem] py-5 px-10 text-lg bg-[#1a83db] text-white hover:bg-[#1a83db]/90 active:scale-[0.98] transition-all",
+                  "w-full sm:w-auto font-semibold min-h-[4rem] py-5 px-10 text-lg bg-primary text-white hover:bg-primary/90 active:scale-[0.98] transition-all",
                 )}
               >
                 Create your first poll
@@ -389,7 +370,7 @@ export default function Home() {
             className="relative w-full aspect-square md:aspect-[4/3] lg:aspect-square flex items-center justify-center lg:justify-center"
             style={{ perspective: 1200 }}
           >
-            <div className="absolute inset-0 bg-[#1a83db]/10 blur-[120px] rounded-full opacity-60 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-primary/10 blur-[120px] rounded-full opacity-60 mix-blend-multiply" />
             <div className="relative z-10 w-full max-w-[420px]">
               <HeroMock />
             </div>
@@ -402,7 +383,6 @@ export default function Home() {
             Built on modern infrastructure
           </p>
           <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 text-zinc-400 opacity-60 grayscale">
-            <LogoVercel height={28} />
             <LogoNextjs height={28} />
             <LogoSupabase height={28} />
             <LogoGithub height={28} />
@@ -429,7 +409,7 @@ export default function Home() {
             <TiltCard className="md:col-span-3 bg-white/70 backdrop-blur-xl border border-zinc-200/60 rounded-[2.5rem] p-12 md:p-16 flex flex-col justify-end min-h-[420px] relative overflow-hidden group shadow-[0_16px_48px_-12px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)]">
               <div className="absolute inset-0 bg-gradient-to-t from-white/90 to-transparent z-10 opacity-80" />
               <div className="relative z-20">
-                <div className="size-12 rounded-xl bg-[#1a83db]/10 flex items-center justify-center text-[#1a83db] mb-6">
+                <div className="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6">
                   <Activity className="size-6" />
                 </div>
                 <h3 className="text-2xl font-semibold tracking-tight text-zinc-950 mb-2">
@@ -457,14 +437,14 @@ export default function Home() {
             </TiltCard>
 
             {/* Small Feature 3 */}
-            <TiltCard className="md:col-span-2 bg-[#1a83db]/10 backdrop-blur-xl border border-[#1a83db]/20 rounded-[2.5rem] p-12 md:p-16 flex flex-col justify-end min-h-[420px] shadow-[0_16px_48px_-12px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)]">
-              <div className="size-12 rounded-xl bg-[#1a83db]/20 flex items-center justify-center text-[#1a83db] mb-6">
+            <TiltCard className="md:col-span-2 bg-primary/10 backdrop-blur-xl border border-primary/20 rounded-[2.5rem] p-12 md:p-16 flex flex-col justify-end min-h-[420px] shadow-[0_16px_48px_-12px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)]">
+              <div className="size-12 rounded-xl bg-primary/20 flex items-center justify-center text-primary mb-6">
                 <Zap className="size-6" />
               </div>
-              <h3 className="text-2xl font-semibold tracking-tight text-[#1a83db] mb-2">
+              <h3 className="text-2xl font-semibold tracking-tight text-primary mb-2">
                 Instant Creation
               </h3>
-              <p className="text-[#1a83db]/80 leading-relaxed">
+              <p className="text-primary/80 leading-relaxed">
                 Skip the sign up process. Type your question and get a shareable
                 link immediately.
               </p>
@@ -476,11 +456,11 @@ export default function Home() {
                 <Globe className="size-6" />
               </div>
               <h3 className="text-2xl font-semibold tracking-tight text-zinc-950 mb-2">
-                Global Edge Network
+                Self-Hosted
               </h3>
               <p className="text-zinc-500 leading-relaxed max-w-[400px]">
-                Deployed on Next.js App Router and cached at the edge for
-                blazing fast load times anywhere in the world.
+                Run Open Poll on your own server or any Node host. Your polls,
+                your database, your rules.
               </p>
             </TiltCard>
           </div>
@@ -502,7 +482,7 @@ export default function Home() {
               href="/create"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "font-semibold min-h-[4.5rem] py-5 px-12 text-xl bg-[#1a83db] text-white hover:bg-[#1a83db]/90 active:scale-[0.98] transition-all rounded-[1.25rem]",
+                "font-semibold min-h-[4.5rem] py-5 px-12 text-xl bg-primary text-white hover:bg-primary/90 active:scale-[0.98] transition-all rounded-[1.25rem]",
               )}
             >
               Create your poll
@@ -520,18 +500,6 @@ export default function Home() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <Link
-              href="/privacy"
-              className="hover:text-zinc-950 transition-colors"
-            >
-              Privacy
-            </Link>
-            <Link
-              href="/terms"
-              className="hover:text-zinc-950 transition-colors"
-            >
-              Terms
-            </Link>
             <p>Released under the MIT License.</p>
           </div>
         </div>

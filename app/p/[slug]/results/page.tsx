@@ -93,8 +93,8 @@ export default function PollResults({
     .sort((a, b) => b.count - a.count); // sort descending
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fcfeff] text-zinc-950 overflow-x-hidden selection:bg-[#1a83db]/20 selection:text-zinc-950">
-      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-[#fcfeff]/80 backdrop-blur-md border-b border-zinc-200">
+    <div className="min-h-dvh flex flex-col bg-background text-zinc-950 overflow-x-hidden selection:bg-primary/20 selection:text-zinc-950">
+      <header className="sticky top-0 z-50 flex h-16 items-center justify-between px-8 lg:px-16 w-full bg-background/80 backdrop-blur-md border-b border-zinc-200">
         <Breadcrumbs
           items={[
             { label: "Poll", href: `/p/${slug}` },
@@ -104,7 +104,7 @@ export default function PollResults({
       </header>
 
       <main className="flex-1 flex flex-col items-center pt-8 md:pt-12 px-6 pb-24 relative">
-        <div className="absolute inset-0 bg-[#1a83db]/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
+        <div className="absolute inset-0 bg-primary/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
 
         <div className="w-full max-w-3xl flex flex-col items-center text-center mb-10 relative z-10">
           <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-white/60 backdrop-blur border border-zinc-200/60 shadow-sm mb-6">
@@ -144,7 +144,7 @@ export default function PollResults({
                       className="relative min-h-[5.5rem] py-5 w-full bg-zinc-50 rounded-[1.25rem] overflow-hidden flex items-center px-8 border border-zinc-200/50"
                     >
                       <motion.div
-                        className="absolute inset-y-0 left-0 bg-[#1a83db]/20 origin-left"
+                        className="absolute inset-y-0 left-0 bg-primary/20 origin-left"
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{

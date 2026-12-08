@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": false,
   "license": "MIT",
-  "description": "Free, beautiful, open-source polling. No accounts, no ads, no tracking.",
+  "description": "Self-hosted, beautiful, open-source polling. No accounts, no ads, no tracking.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -20,7 +20,6 @@
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",
     "bcryptjs": "^3.0.3",
-    "botid": "^1.5.11",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",

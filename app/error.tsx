@@ -16,7 +16,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center gap-6 bg-[#fcfeff] relative">
+    <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center gap-6 bg-background relative">
       <div className="absolute inset-0 bg-red-500/5 blur-[120px] rounded-full opacity-60 mix-blend-multiply pointer-events-none" />
       <div className="relative z-10 flex flex-col items-center gap-6 max-w-md">
         <div className="p-4 bg-red-100 text-red-600 rounded-full">
