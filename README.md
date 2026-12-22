@@ -27,10 +27,15 @@ npm run start   # production server
 
 ```sh
 npm run lint
+npm test
 npm run build
 ```
 
 When changing poll creation, voting, or administration, check the server actions, database policies, and expiration together. A local UI run without Supabase does not prove the connected flow.
+
+## Admin password
+
+Every poll has an admin link. If you also set a password, the link alone is not enough. After 5 wrong passwords, that poll refuses more for up to 15 minutes. The count is kept in the server's memory, so a restart clears it and each server process counts on its own.
 
 ## What is stored
 

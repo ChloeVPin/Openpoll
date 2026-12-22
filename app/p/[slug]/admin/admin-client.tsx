@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -12,6 +11,7 @@ import {
   deletePollAction,
   verifyPasswordAction,
 } from "@/app/actions";
+import type { Poll } from "@/lib/types";
 import { Logo } from "@/components/ui/logo";
 import Link from "next/link";
 import {
@@ -30,14 +30,12 @@ export function AdminClient({
   hasPassword,
 }: {
   slug: string;
-  poll: any;
+  poll: Omit<Poll, "slug" | "options">;
   initialToken: string | null;
   hasPassword: boolean;
 }) {
   const router = useRouter();
-  const [token, setToken] = useState<string | null>(
-    hasPassword ? null : initialToken,
-  );
+  const [isUnlocked, setIsUnlocked] = useState(!hasPassword && !!initialToken);
   const [password, setPassword] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -48,25 +46,18 @@ export function AdminClient({
 
     setIsAuthenticating(true);
     try {
-      const res = await verifyPasswordAction(slug, password);
-      if (res.success) {
-        setToken("password_auth"); // We use this flag locally, the actions will take the password
-        toast.success("Authenticated");
+      const res = await verifyPasswordAction(slug, initialToken, password);
+      if (res.error) {
+        toast.error(res.error);
       } else {
-        toast.error("Incorrect password");
+        setIsUnlocked(true); // The actions check the password again
+        toast.success("Authenticated");
       }
-    } catch (err) {
+    } catch {
       toast.error("An error occurred");
     } finally {
       setIsAuthenticating(false);
     }
-  };
-
-  const getAuthArgs = () => {
-    if (token && token !== "password_auth") {
-      return { token, password: null };
-    }
-    return { token: null, password };
   };
 
   const handleEndPoll = async () => {
@@ -77,8 +68,7 @@ export function AdminClient({
     )
       return;
     setIsProcessing(true);
-    const auth = getAuthArgs();
-    const res = await endPollAction(slug, auth.token, auth.password);
+    const res = await endPollAction(slug, initialToken, password);
     setIsProcessing(false);
 
     if (res.error) toast.error(res.error);
@@ -90,8 +80,7 @@ export function AdminClient({
 
   const handleExtendPoll = async (days: number) => {
     setIsProcessing(true);
-    const auth = getAuthArgs();
-    const res = await extendPollAction(slug, days, auth.token, auth.password);
+    const res = await extendPollAction(slug, days, initialToken, password);
     setIsProcessing(false);
 
     if (res.error) toast.error(res.error);
@@ -109,8 +98,7 @@ export function AdminClient({
     )
       return;
     setIsProcessing(true);
-    const auth = getAuthArgs();
-    const res = await deletePollAction(slug, auth.token, auth.password);
+    const res = await deletePollAction(slug, initialToken, password);
     setIsProcessing(false);
 
     if (res.error) toast.error(res.error);
@@ -120,7 +108,7 @@ export function AdminClient({
     }
   };
 
-  if (!token) {
+  if (!isUnlocked) {
     return (
       <div className="min-h-dvh flex flex-col bg-background text-zinc-950">
         <header className="flex h-20 items-center px-6 lg:px-12 border-b border-zinc-200 bg-background/85">

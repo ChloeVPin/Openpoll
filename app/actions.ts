@@ -2,6 +2,11 @@
 
 import { createServiceClient } from "@/lib/supabase/server";
 import { CreatePollSchema, CreatePollInput } from "@/lib/types";
+import {
+  TOO_MANY_ATTEMPTS,
+  clearPasswordAttempts,
+  takePasswordAttempt,
+} from "@/lib/password-attempts";
 import { nanoid } from "nanoid";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
@@ -47,37 +52,52 @@ export async function createPollAction(data: CreatePollInput) {
   return { slug, admin_token };
 }
 
-async function verifyAdminAccess(
+/** Returns why access is refused, or null when it is allowed. */
+async function checkAdminAccess(
   slug: string,
   admin_token?: string | null,
   password?: string | null,
-) {
+): Promise<string | null> {
   const supabase = createServiceClient();
 
   // Service-role client can read admin_token and admin_password
   const { data: poll, error } = await supabase
     .from("polls")
-    .select("admin_token, admin_password")
+    .select("slug, admin_token, admin_password")
     .eq("slug", slug)
     .single();
 
-  if (error || !poll) return false;
+  if (error || !poll) return "Unauthorized";
 
-  // Check token match
-  if (admin_token && poll.admin_token === admin_token) return true;
+  const hasToken = !!admin_token && poll.admin_token === admin_token;
 
-  // Check password match
-  if (password && poll.admin_password) {
-    const isValid = await bcrypt.compare(password, poll.admin_password);
-    return isValid;
-  }
+  // Without a password, the admin link is the only key
+  if (!poll.admin_password) return hasToken ? null : "Unauthorized";
 
-  return false;
+  // With a password, the admin link alone is not enough
+  if (!password) return "Unauthorized";
+
+  // Attempts without the admin link are counted apart, so someone who only
+  // knows the poll cannot lock out the owner who has the link
+  const attemptsKey = `${poll.slug}:${hasToken ? "link" : "no-link"}`;
+  if (!takePasswordAttempt(attemptsKey)) return TOO_MANY_ATTEMPTS;
+
+  const isValid = await bcrypt.compare(password, poll.admin_password);
+  if (!isValid) return "Incorrect password";
+
+  clearPasswordAttempts(attemptsKey);
+  return null;
 }
 
-export async function verifyPasswordAction(slug: string, password: string) {
-  const isValid = await verifyAdminAccess(slug, null, password);
-  return { success: isValid };
+export async function verifyPasswordAction(
+  slug: string,
+  admin_token: string | null,
+  password: string,
+) {
+  const denied = await checkAdminAccess(slug, admin_token, password);
+  if (denied) return { error: denied };
+
+  return { success: true };
 }
 
 export async function endPollAction(
@@ -85,8 +105,8 @@ export async function endPollAction(
   admin_token?: string | null,
   password?: string | null,
 ) {
-  const isAuthorized = await verifyAdminAccess(slug, admin_token, password);
-  if (!isAuthorized) return { error: "Unauthorized" };
+  const denied = await checkAdminAccess(slug, admin_token, password);
+  if (denied) return { error: denied };
 
   const supabase = createServiceClient();
   const { error } = await supabase
@@ -106,8 +126,8 @@ export async function extendPollAction(
   admin_token?: string | null,
   password?: string | null,
 ) {
-  const isAuthorized = await verifyAdminAccess(slug, admin_token, password);
-  if (!isAuthorized) return { error: "Unauthorized" };
+  const denied = await checkAdminAccess(slug, admin_token, password);
+  if (denied) return { error: denied };
 
   const supabase = createServiceClient();
   const { data: poll } = await supabase
@@ -118,14 +138,14 @@ export async function extendPollAction(
 
   if (!poll) return { error: "Poll not found" };
 
-  const currentExpires = poll.expires_at
-    ? new Date(poll.expires_at)
-    : new Date();
+  const now = new Date();
   // Ensure we don't extend past 14 days from NOW
-  const maxExpires = new Date();
+  const maxExpires = new Date(now);
   maxExpires.setDate(maxExpires.getDate() + 14);
 
-  const newExpires = new Date(currentExpires);
+  // A poll that has already ended reopens from now, not from when it ended
+  const currentExpires = poll.expires_at ? new Date(poll.expires_at) : now;
+  const newExpires = new Date(currentExpires > now ? currentExpires : now);
   newExpires.setDate(newExpires.getDate() + days);
 
   const finalExpires = newExpires > maxExpires ? maxExpires : newExpires;
@@ -146,8 +166,8 @@ export async function deletePollAction(
   admin_token?: string | null,
   password?: string | null,
 ) {
-  const isAuthorized = await verifyAdminAccess(slug, admin_token, password);
-  if (!isAuthorized) return { error: "Unauthorized" };
+  const denied = await checkAdminAccess(slug, admin_token, password);
+  if (denied) return { error: denied };
 
   const supabase = createServiceClient();
   const { error } = await supabase.from("polls").delete().eq("slug", slug);
