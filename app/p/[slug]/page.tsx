@@ -332,6 +332,13 @@ export default function PollViewer({
             </motion.div>
           )}
 
+          {!hasVoted && (
+            <p className="mt-8 text-center text-sm text-zinc-500">
+              Your vote is saved with an ID worked out from your browser, to
+              stop simple repeat votes.
+            </p>
+          )}
+
           <div className="mt-10 flex justify-center">
             <Button
               variant="ghost"

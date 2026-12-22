@@ -113,7 +113,7 @@ export default function Image() {
             fontWeight: "400",
           }}
         >
-          Create beautiful polls in seconds. No accounts, no ads, no tracking.
+          Create a poll and share the link. No accounts, no ads.
         </div>
       </div>
 

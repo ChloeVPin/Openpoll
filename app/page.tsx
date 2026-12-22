@@ -2,18 +2,14 @@
 
 import { buttonVariants } from "@/components/ui/button";
 import {
-  Layers,
-  Cpu,
+  Database,
   Globe,
-  Lock,
-  ShieldCheck,
   Zap,
   Activity,
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { HeroMock } from "@/components/ui/hero-mock";
-import { CountingPolls } from "@/components/ui/counting-polls";
 import { HowItWorks } from "@/components/ui/how-it-works";
 import { Logo } from "@/components/ui/logo";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
@@ -81,7 +77,7 @@ function TiltCard({
   );
 }
 
-// SVG Logos for Social Proof
+// SVG Logos
 function LogoNextjs({
   className,
   height,
@@ -205,65 +201,6 @@ function LogoGithub({
   );
 }
 
-// Geometric Trust Icons
-function TrustIcon1() {
-  return (
-    <div className="size-8 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        className="size-4 text-blue-600"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M18 20V10" />
-        <path d="M12 20V4" />
-        <path d="M6 20v-6" />
-      </svg>
-    </div>
-  );
-}
-function TrustIcon2() {
-  return (
-    <div className="size-8 rounded-full border-2 border-white bg-indigo-100 flex items-center justify-center">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        className="size-4 text-indigo-600"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-        <path d="M2 12h20" />
-      </svg>
-    </div>
-  );
-}
-function TrustIcon3() {
-  return (
-    <div className="size-8 rounded-full border-2 border-white bg-violet-100 flex items-center justify-center">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        className="size-4 text-violet-600"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-        <line x1="12" y1="22.08" x2="12" y2="12" />
-      </svg>
-    </div>
-  );
-}
-
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
@@ -323,15 +260,15 @@ export default function Home() {
               variants={fadeUpItem}
               className="font-serif italic font-normal text-5xl md:text-7xl lg:text-[5.5rem] tracking-tight leading-[1.15] text-zinc-950 mb-8"
             >
-              The fastest way <br className="hidden md:block" />
-              to poll your audience.
+              Ask a question, <br className="hidden md:block" />
+              share the link.
             </motion.h1>
             <motion.p
               variants={fadeUpItem}
               className="text-lg md:text-xl text-zinc-500 mb-10 max-w-[480px] leading-relaxed"
             >
-              Create and share instantly. Gather anonymous opinions with live
-              updating results. No sign up required.
+              Create a poll and watch the results update live. No sign up
+              required.
             </motion.p>
             <motion.div
               variants={fadeUpItem}
@@ -346,21 +283,6 @@ export default function Home() {
               >
                 Create your first poll
               </Link>
-            </motion.div>
-
-            {/* Trust Micro-Strip */}
-            <motion.div
-              variants={fadeUpItem}
-              className="mt-12 flex items-center gap-4 text-sm font-medium text-zinc-500"
-            >
-              <div className="flex -space-x-2">
-                <TrustIcon1 />
-                <TrustIcon2 />
-                <TrustIcon3 />
-              </div>
-              <p>
-                Over <CountingPolls /> polls created
-              </p>
             </motion.div>
           </div>
 
@@ -377,7 +299,7 @@ export default function Home() {
           </motion.div>
         </motion.div>
 
-        {/* Social Proof Logo Wall */}
+        {/* Built With Logos */}
         <div className="w-full max-w-5xl mx-auto py-16 md:py-24 border-b border-zinc-200 relative z-10 mt-10">
           <p className="text-center text-sm font-medium text-zinc-400 mb-8 uppercase tracking-widest">
             Built on modern infrastructure
@@ -399,8 +321,7 @@ export default function Home() {
               Everything you need
             </h2>
             <p className="text-lg text-zinc-500 max-w-[500px] mx-auto">
-              Open Poll provides a premium polling experience without the bloat.
-              Designed for speed and fairness.
+              Create a poll, share it and see the votes arrive.
             </p>
           </div>
 
@@ -425,14 +346,15 @@ export default function Home() {
             {/* Small Feature 2 */}
             <TiltCard className="md:col-span-2 bg-white/70 backdrop-blur-xl border border-zinc-200/60 rounded-[2.5rem] p-12 md:p-16 flex flex-col justify-end min-h-[420px] shadow-[0_16px_48px_-12px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1)]">
               <div className="size-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-600 mb-6">
-                <ShieldCheck className="size-6" />
+                <Database className="size-6" />
               </div>
               <h3 className="text-2xl font-semibold tracking-tight text-zinc-950 mb-2">
-                Anti-Cheat
+                What Is Stored
               </h3>
               <p className="text-zinc-500 leading-relaxed">
-                Device fingerprinting and server-side rate limiting to keep your
-                polls fair and accurate.
+                Each vote is saved with its time and an ID worked out from the
+                voter&apos;s browser. The ID is the same in every poll on this
+                site. It stops simple repeat votes, not a determined cheat.
               </p>
             </TiltCard>
 
@@ -475,8 +397,7 @@ export default function Home() {
               Ready to ask your audience?
             </h2>
             <p className="text-xl text-zinc-400 mb-10 max-w-[480px]">
-              Stop fighting with bloated forms. Create your first poll right now
-              in under 10 seconds.
+              Type a question, add the options and get a link to share.
             </p>
             <Link
               href="/create"

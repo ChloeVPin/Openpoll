@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": false,
   "license": "MIT",
-  "description": "Self-hosted, beautiful, open-source polling. No accounts, no ads, no tracking.",
+  "description": "Self-hosted, open-source polling. No accounts, no ads.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

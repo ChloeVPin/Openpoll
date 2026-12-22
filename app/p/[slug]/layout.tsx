@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${poll.question} - Open Poll`
     : "Open Poll - Free, Real-Time Minimalist Polling";
   const description =
-    "Cast your vote and see live results instantly. No sign-ups required. Open-source polling at its best.";
+    "Cast your vote and see the results live. No sign up required.";
 
   return {
     title,

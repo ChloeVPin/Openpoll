@@ -153,8 +153,8 @@ export default function CreatePoll() {
                 Poll Created
               </h2>
               <p className="text-zinc-500 mb-8 max-w-md">
-                Your poll is live! Save your admin link below to edit or close
-                this poll later.{" "}
+                Your poll is live! Save your admin link below to extend, end or
+                delete this poll later.{" "}
                 <strong className="text-zinc-950">
                   You will only see this once.
                 </strong>

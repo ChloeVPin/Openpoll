@@ -26,11 +26,11 @@ export const metadata: Metadata = {
   ),
   title: "Open Poll - Free, Real-Time Minimalist Polling",
   description:
-    "Create free, real-time polls in seconds. The best open-source alternative to StrawPoll with a minimalist, beautiful design.",
+    "Create a poll, share the link and watch the results update live. Open source, with no sign up.",
   openGraph: {
     title: "Open Poll - Free, Real-Time Minimalist Polling",
     description:
-      "Create free, real-time polls in seconds. The best open-source alternative to StrawPoll with a minimalist, beautiful design.",
+      "Create a poll, share the link and watch the results update live. Open source, with no sign up.",
     siteName: "Open Poll",
     type: "website",
     images: [
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Open Poll - Free, Real-Time Minimalist Polling",
     description:
-      "Create free, real-time polls in seconds. The best open-source alternative to StrawPoll with a minimalist, beautiful design.",
+      "Create a poll, share the link and watch the results update live. Open source, with no sign up.",
     images: ["/opengraph-image?v=3"],
   },
 };

@@ -2,7 +2,7 @@
 
 # Open Poll
 
-Self-hosted, open-source polling. Create a poll, share the link, and watch results update live. No account, no ads, no tracking.
+Self-hosted, open-source polling. Create a poll, share the link, and watch results update live. No account, no ads.
 
 There is no official hosted instance: run your own copy anywhere that runs Node.js.
 
@@ -31,6 +31,15 @@ npm run build
 ```
 
 When changing poll creation, voting, or administration, check the server actions, database policies, and expiration together. A local UI run without Supabase does not prove the connected flow.
+
+## What is stored
+
+- **Each poll:** the question, options and settings, when it was made and when it ends, an admin token, and the admin password as a bcrypt hash if you set one.
+- **Each vote:** the choice, the time, and an ID that FingerprintJS works out from the voter's browser. The ID is the same in every poll on your instance, so one browser's votes can be linked. It stops simple repeat votes, not a determined cheat.
+- **In the voter's browser:** which polls it voted in.
+- **With Upstash:** the voter's IP address, for about two minutes.
+
+The app does not delete ended polls by itself. The browser contacts your server and your Supabase project, which both see the visitor's IP address.
 
 Terms of service and a privacy policy are the responsibility of each instance operator.
 
