@@ -9,11 +9,9 @@ import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import {
-  BarChart2,
   Share2,
   AlertCircle,
   Clock,
-  CheckCircle2,
   Check,
 } from "lucide-react";
 import { motion, animate, AnimatePresence } from "motion/react";
@@ -147,7 +145,7 @@ export default function PollViewer({
       setVotedNow(true);
 
       toast.success("Vote recorded successfully!");
-    } catch (e) {
+    } catch {
       toast.error("A network error occurred");
     } finally {
       setIsVoting(false);
@@ -194,7 +192,7 @@ export default function PollViewer({
   }
 
   const totalVoters = poll.allow_multiple
-    ? new Set(votes.map((v: any) => v.created_at)).size
+    ? new Set(votes.map((v) => v.created_at)).size
     : votes.length;
 
   return (
@@ -217,9 +215,9 @@ export default function PollViewer({
 
           <div className="flex flex-col gap-5 relative min-h-[240px]">
             <AnimatePresence mode="popLayout" initial={false}>
-              {poll.options.map((option: any, i: number) => {
+              {poll.options.map((option, i) => {
                 const count = votes.filter(
-                  (v: any) => v.option_id === option.id,
+                  (v) => v.option_id === option.id,
                 ).length;
                 const percentage =
                   totalVoters > 0 ? Math.round((count / totalVoters) * 100) : 0;
@@ -252,10 +250,7 @@ export default function PollViewer({
                         <span className="font-medium text-zinc-950 text-xl leading-snug break-words">
                           {option.text}
                         </span>
-                        <CountingNumber
-                          value={percentage}
-                          isAnimating={hasVoted}
-                        />
+                        <CountingNumber value={percentage} />
                       </div>
                     </motion.div>
                   );
@@ -354,29 +349,19 @@ export default function PollViewer({
   );
 }
 
-function CountingNumber({
-  value,
-  isAnimating,
-}: {
-  value: number;
-  isAnimating: boolean;
-}) {
+function CountingNumber({ value }: { value: number }) {
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    if (isAnimating) {
-      const controls = animate(0, value, {
-        duration: 1.5,
-        ease: [0.23, 1, 0.32, 1],
-        onUpdate(v) {
-          setDisplayValue(Math.round(v));
-        },
-      });
-      return controls.stop;
-    } else {
-      setDisplayValue(value);
-    }
-  }, [value, isAnimating]);
+    const controls = animate(0, value, {
+      duration: 1.5,
+      ease: [0.23, 1, 0.32, 1],
+      onUpdate(v) {
+        setDisplayValue(Math.round(v));
+      },
+    });
+    return controls.stop;
+  }, [value]);
 
   return (
     <span className="font-semibold text-zinc-500 tabular-nums text-lg">

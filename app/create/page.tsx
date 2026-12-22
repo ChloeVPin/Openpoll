@@ -42,12 +42,6 @@ export default function CreatePoll() {
   const optionsContainerRef = useRef<HTMLDivElement>(null);
   const [focusedIndex, setFocusedIndex] = useState(0);
 
-  useEffect(() => {
-    if (step === 2) {
-      setFocusedIndex(0);
-    }
-  }, [step]);
-
   const {
     register,
     control,
@@ -90,11 +84,13 @@ export default function CreatePoll() {
     }
 
     if (isValid) {
+      setFocusedIndex(0);
       setStep((s) => Math.min(s + 1, 3));
     }
   };
 
   const prevStep = () => {
+    setFocusedIndex(0);
     setStep((s) => Math.max(s - 1, 1));
   };
 
@@ -115,7 +111,7 @@ export default function CreatePoll() {
         toast.success("Poll created successfully!");
         setSuccessData({ slug: res.slug, admin_token: res.admin_token });
       }
-    } catch (error) {
+    } catch {
       toast.error("An error occurred");
     } finally {
       setIsSubmitting(false);
@@ -449,7 +445,7 @@ export default function CreatePoll() {
                             {errors.options &&
                               !Array.isArray(errors.options) && (
                                 <p className="text-red-500 text-sm font-medium px-2">
-                                  {(errors.options as any).message}
+                                  {errors.options.message}
                                 </p>
                               )}
                           </div>

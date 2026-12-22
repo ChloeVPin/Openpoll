@@ -13,7 +13,7 @@ import { HeroMock } from "@/components/ui/hero-mock";
 import { HowItWorks } from "@/components/ui/how-it-works";
 import { Logo } from "@/components/ui/logo";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useState, useEffect } from "react";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 
 function TiltCard({
   children,
@@ -24,15 +24,7 @@ function TiltCard({
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const mql = window.matchMedia("(max-width: 768px)");
-    setIsMobile(mql.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
+  const isMobile = useIsMobile();
 
   const mouseXSpring = useSpring(x, { stiffness: 150, damping: 25 });
   const mouseYSpring = useSpring(y, { stiffness: 150, damping: 25 });

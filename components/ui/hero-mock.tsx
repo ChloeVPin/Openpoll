@@ -3,13 +3,8 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  motion,
-  useSpring,
-  useTransform,
-  animate,
-  AnimatePresence,
-} from "motion/react";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { motion, animate, AnimatePresence } from "motion/react";
 
 const OPTIONS = [
   { id: "next", text: "Next.js", mockPercentage: 62 },
@@ -17,29 +12,19 @@ const OPTIONS = [
   { id: "remix", text: "Remix", mockPercentage: 14 },
 ];
 
-function CountingNumber({
-  value,
-  isAnimating,
-}: {
-  value: number;
-  isAnimating: boolean;
-}) {
+function CountingNumber({ value }: { value: number }) {
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    if (isAnimating) {
-      const controls = animate(0, value, {
-        duration: 1.5,
-        ease: [0.23, 1, 0.32, 1],
-        onUpdate(v) {
-          setDisplayValue(Math.round(v));
-        },
-      });
-      return controls.stop;
-    } else {
-      setDisplayValue(0);
-    }
-  }, [value, isAnimating]);
+    const controls = animate(0, value, {
+      duration: 1.5,
+      ease: [0.23, 1, 0.32, 1],
+      onUpdate(v) {
+        setDisplayValue(Math.round(v));
+      },
+    });
+    return controls.stop;
+  }, [value]);
 
   return (
     <span className="font-medium text-zinc-500 tabular-nums">
@@ -52,15 +37,7 @@ export function HeroMock() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hasVoted, setHasVoted] = useState(false);
   const [isVoting, setIsVoting] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const mql = window.matchMedia("(max-width: 768px)");
-    setIsMobile(mql.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
+  const isMobile = useIsMobile();
 
   const handleVote = () => {
     if (!selected) return;
@@ -124,10 +101,7 @@ export function HeroMock() {
                     <span className="font-medium text-zinc-950">
                       {option.text}
                     </span>
-                    <CountingNumber
-                      value={option.mockPercentage}
-                      isAnimating={hasVoted}
-                    />
+                    <CountingNumber value={option.mockPercentage} />
                   </div>
                 </motion.div>
               );
