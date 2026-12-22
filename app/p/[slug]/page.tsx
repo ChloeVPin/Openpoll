@@ -1,13 +1,13 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useState, useSyncExternalStore } from "react";
 import { usePoll } from "@/hooks/use-poll";
 import { useLiveVotes } from "@/hooks/use-live-votes";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import fpPromise from "@fingerprintjs/fingerprintjs";
+import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import {
   BarChart2,
   Share2,
@@ -19,6 +19,21 @@ import {
 import { motion, animate, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+
+/**
+ * Call this only when someone votes, never on page load.
+ * `monitoring: false` stops FingerprintJS from contacting its own server.
+ */
+async function getFingerprint() {
+  const fp = await FingerprintJS.load({ monitoring: false });
+  const result = await fp.get();
+  return result.visitorId;
+}
+
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
 
 export default function PollViewer({
   params,
@@ -34,31 +49,18 @@ export default function PollViewer({
   } = usePoll(slug);
   const { votes, isLoading: isVotesLoading } = useLiveVotes(poll?.id);
 
-  const [fingerprint, setFingerprint] = useState<string | null>(null);
   const [isVoting, setIsVoting] = useState(false);
-  const [hasVoted, setHasVoted] = useState(false);
+  const [votedNow, setVotedNow] = useState(false);
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 
-  useEffect(() => {
-    const getFingerprint = async () => {
-      const fp = await fpPromise.load();
-      const result = await fp.get();
-      setFingerprint(result.visitorId);
-    };
-    getFingerprint();
-  }, []);
-
-  // Check localStorage for vote status (client-side tracking since fingerprints are not exposed)
-  useEffect(() => {
-    if (poll?.id && fingerprint) {
-      const votedPolls = JSON.parse(
-        localStorage.getItem("openpoll_votes") || "{}",
-      );
-      if (votedPolls[poll.id]) {
-        setHasVoted(true);
-      }
-    }
-  }, [poll?.id, fingerprint]);
+  // Polls this browser has voted in, kept in localStorage (fingerprints are not exposed to the client)
+  const storedVotes = useSyncExternalStore(
+    subscribeToStorage,
+    () => localStorage.getItem("openpoll_votes"),
+    () => null,
+  );
+  const hasVoted =
+    votedNow || (!!poll && !!JSON.parse(storedVotes || "{}")[poll.id]);
 
   if (isPollLoading) {
     return (
@@ -96,19 +98,20 @@ export default function PollViewer({
     : false;
 
   const handleVote = async (optionIdsToVote?: string[]) => {
-    if (!fingerprint) {
-      toast.error(
-        "Unable to verify device identity. Please ensure cookies/scripts are allowed.",
-      );
-      return;
-    }
-
     const payloadOptionIds = optionIdsToVote || selectedOptions;
     if (payloadOptionIds.length === 0) return;
 
     setIsVoting(true);
 
     try {
+      const fingerprint = await getFingerprint().catch(() => null);
+      if (!fingerprint) {
+        toast.error(
+          "Unable to verify device identity. Please ensure cookies/scripts are allowed.",
+        );
+        return;
+      }
+
       const res = await fetch("/api/vote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -129,7 +132,7 @@ export default function PollViewer({
           );
           votedPolls[poll.id] = true;
           localStorage.setItem("openpoll_votes", JSON.stringify(votedPolls));
-          setHasVoted(true);
+          setVotedNow(true);
         }
         toast.error(data.error || "Failed to vote");
         return;
@@ -141,7 +144,7 @@ export default function PollViewer({
       );
       votedPolls[poll.id] = true;
       localStorage.setItem("openpoll_votes", JSON.stringify(votedPolls));
-      setHasVoted(true);
+      setVotedNow(true);
 
       toast.success("Vote recorded successfully!");
     } catch (e) {

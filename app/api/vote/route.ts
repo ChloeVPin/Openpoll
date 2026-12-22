@@ -16,7 +16,7 @@ const ratelimit = redis
   ? new Ratelimit({
       redis,
       limiter: Ratelimit.slidingWindow(10, "1 m"), // 10 votes per minute per IP
-      analytics: true,
+      analytics: false,
     })
   : null;
 
