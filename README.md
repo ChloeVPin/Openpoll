@@ -1,53 +1,57 @@
-<img src="public/logo.svg" alt="Open Poll" width="64">
+<img src="app/icon.svg" alt="Openpoll" width="64">
 
-# Open Poll
+# Openpoll
 
-Self-hosted, open-source polling. Create a poll, share the link, and watch results update live. No account, no ads.
+A self-hosted polling app with live results and no accounts.
 
-There is no official hosted instance: run your own copy anywhere that runs Node.js.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/poll-dark.webp">
+  <img src="docs/poll-light.webp" alt="The same sheet twice. On the left a question with four answers, one marked with a blue stroke, and a Vote button. On the right the answers have become the result, each with a bar, a percentage and a number of votes." width="720">
+</picture>
 
-## Install
+## Set up
 
-```sh
-npm install
-cp .env.example .env.local
-```
+You need [Node.js](https://nodejs.org) 22.18 or newer and a new, empty [Supabase](https://supabase.com) project.
 
-Set the Supabase values in `.env.local`. Upstash is optional and only used for vote rate limiting.
+1. Get Openpoll.
 
-## Run
+   ```sh
+   git clone https://github.com/ChloeVPin/Openpoll.git
+   cd Openpoll
+   npm install
+   cp .env.example .env.local
+   ```
 
-```sh
-npm run dev     # development server
-npm run build
-npm run start   # production server
-```
+2. In Supabase, open the **SQL Editor**, paste all of [`20261223000000_openpoll.sql`](supabase/migrations/20261223000000_openpoll.sql) and run it.
+3. Fill in `.env.local`. `SUPABASE_URL` is the project URL in the **Connect** dialog. `SUPABASE_SECRET_KEY` is under **Settings > API Keys** and starts with `sb_secret_`.
+4. Start it, then open <http://localhost:3000>. If something is missing, the page says what.
 
-## Verify
+   ```sh
+   npm run build
+   npm run start
+   ```
 
-```sh
-npm run lint
-npm test
-npm run build
-```
+To put it online, see [Hosting](docs/how-it-works.md#hosting).
 
-When changing poll creation, voting, or administration, check the server actions, database policies, and expiration together. A local UI run without Supabase does not prove the connected flow.
+## Use
 
-## Admin password
+Write a question and its answers, then press **Create poll**. The next page has the link to share. Save that page's own address too: it is the only way back to add time, end the poll or delete it.
 
-Every poll has an admin link. If you also set a password, the link alone is not enough. After 5 wrong passwords, that poll refuses more for up to 15 minutes. The count is kept in the server's memory, so a restart clears it and each server process counts on its own.
+If you add a password, the saved address is not enough on its own.
 
 ## What is stored
 
-- **Each poll:** the question, options and settings, when it was made and when it ends, an admin token, and the admin password as a bcrypt hash if you set one.
-- **Each vote:** the choice, the time, and an ID that FingerprintJS works out from the voter's browser. The ID is the same in every poll on your instance, so one browser's votes can be linked. It stops simple repeat votes, not a determined cheat.
-- **In the voter's browser:** which polls it voted in.
-- **With Upstash:** the voter's IP address, for about two minutes.
+- **Each poll:** the question, the answers, the settings, when it was made and when it ends. Also the key in its admin link and, if you set a password, a bcrypt hash of it.
+- **Each vote:** the answers picked, the time, and a random ID. A cookie keeps the same ID in the voter's browser for a year. It is set when they vote, and every poll gets its own.
 
-The app does not delete ended polls by itself. The browser contacts your server and your Supabase project, which both see the visitor's IP address.
+The cookie stops a second vote from the same browser. It cannot stop someone who clears it, opens another browser or writes a script, so don't use Openpoll where that would matter.
 
-Terms of service and a privacy policy are the responsibility of each instance operator.
+Pages load nothing from other sites, and Openpoll does not store IP addresses. Your host may log them. Polls stay until you delete them.
+
+## Docs
+
+[How it works](docs/how-it-works.md) · [Contributing](CONTRIBUTING.md)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The typeface is [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), under the SIL Open Font License.
