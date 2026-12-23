@@ -1,55 +1,44 @@
-import { createServiceClient } from "@/lib/supabase/server";
-import { AdminClient } from "./admin-client";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Manage, Unlock } from "@/components/manage";
+import { Notice } from "@/components/notice";
+import { countVotes, findPoll, publicPoll } from "@/lib/polls";
+import { isAdmin } from "@/lib/visitor";
 
-interface PageProps {
+type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ token?: string }>;
-}
+  searchParams: Promise<{ token?: string | string[] }>;
+};
 
-export default async function AdminPage({ params, searchParams }: PageProps) {
-  const resolvedParams = await params;
-  const resolvedSearchParams = await searchParams;
-  const { slug } = resolvedParams;
-  const { token } = resolvedSearchParams;
+export default async function AdminPage({ params, searchParams }: Props) {
+  const poll = await findPoll((await params).slug);
+  if (!poll) notFound();
 
-  const supabase = createServiceClient();
+  const { token: given } = await searchParams;
+  const token = typeof given === "string" ? given : null;
 
-  // Fetch poll details - server component with service-role client can read all columns
-  const { data: poll, error } = await supabase
-    .from("polls")
-    .select(
-      "id, question, created_at, expires_at, is_public, allow_multiple, admin_token, admin_password",
-    )
-    .eq("slug", slug)
-    .single();
-
-  if (error || !poll) {
-    notFound();
+  if (await isAdmin(poll, token)) {
+    return (
+      <Manage
+        poll={publicPoll(poll)}
+        result={await countVotes(poll)}
+        token={token}
+      />
+    );
   }
-
-  // Check if the provided token matches
-  let initialAuth = false;
-  if (token && poll.admin_token === token) {
-    initialAuth = true;
+  if (poll.admin_password) {
+    return (
+      <Notice title="Enter the password for this poll">
+        <Unlock slug={poll.slug} token={token} />
+      </Notice>
+    );
   }
-
-  // Only pass safe data to the client - never the actual admin_token or admin_password hash
-  const safePoll = {
-    id: poll.id,
-    question: poll.question,
-    created_at: poll.created_at,
-    expires_at: poll.expires_at,
-    is_public: poll.is_public,
-    allow_multiple: poll.allow_multiple,
-  };
-
   return (
-    <AdminClient
-      slug={slug}
-      poll={safePoll}
-      initialToken={initialAuth && token ? token : null}
-      hasPassword={!!poll.admin_password}
-    />
+    <Notice title="This page needs the admin link">
+      <p>It is the address you saw right after making the poll.</p>
+      <Link href={`/p/${poll.slug}`} className="button button-main text-small">
+        Go to the poll
+      </Link>
+    </Notice>
   );
 }

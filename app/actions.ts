@@ -1,177 +1,235 @@
 "use server";
 
-import { createServiceClient } from "@/lib/supabase/server";
-import { CreatePollSchema, CreatePollInput } from "@/lib/types";
+import bcrypt from "bcryptjs";
+import { nanoid } from "nanoid";
+import { z } from "zod";
+import { database, explain } from "@/lib/database";
 import {
   TOO_MANY_ATTEMPTS,
   clearPasswordAttempts,
   takePasswordAttempt,
 } from "@/lib/password-attempts";
-import { nanoid } from "nanoid";
-import bcrypt from "bcryptjs";
-import { revalidatePath } from "next/cache";
+import {
+  castVote,
+  countVotes,
+  findPoll,
+  findVote,
+  type Live,
+  type StoredPoll,
+} from "@/lib/polls";
+import {
+  isAdmin,
+  readVoter,
+  rememberAdmin,
+  rememberVoter,
+} from "@/lib/visitor";
 
-export async function createPollAction(data: CreatePollInput) {
-  const result = CreatePollSchema.safeParse(data);
-  if (!result.success) {
-    return { error: "Invalid data" };
-  }
+const HOUR = 60 * 60 * 1000;
+const LONGEST = 14 * 24 * HOUR;
 
-  const supabase = createServiceClient();
+const oneLine = z
+  .string()
+  .transform((text) => text.replace(/\s+/g, " ").trim());
 
-  // Generate a random slug and admin token
-  const slug = nanoid(8);
-  const admin_token = nanoid(16);
+const NewPoll = z.object({
+  question: oneLine.pipe(
+    z
+      .string()
+      .min(1, "Write a question first.")
+      .max(255, "The question is too long."),
+  ),
+  options: z
+    .array(
+      oneLine.pipe(
+        z.string().min(1).max(100, "One of the answers is too long."),
+      ),
+    )
+    .min(2, "Add at least two answers.")
+    .max(50, "A poll can have up to 50 answers.")
+    .refine(
+      (options) => new Set(options).size === options.length,
+      "Two answers are the same.",
+    ),
+  isPublic: z.boolean(),
+  allowMultiple: z.boolean(),
+  hours: z
+    .number()
+    .int()
+    .min(1)
+    .max(LONGEST / HOUR),
+  password: z
+    .string()
+    .refine(
+      (password) => !bcrypt.truncates(password),
+      "Use a shorter password.",
+    ),
+});
 
-  // Hash password if provided
-  let admin_password = null;
-  if (result.data.admin_password) {
-    admin_password = await bcrypt.hash(result.data.admin_password, 10);
-  }
+export type NewPoll = z.input<typeof NewPoll>;
 
-  // Calculate expires_at
-  const expiresAt = new Date();
-  expiresAt.setHours(expiresAt.getHours() + result.data.duration_hours);
+type Failure = { error: string };
 
-  const { error } = await supabase.from("polls").insert({
-    slug,
-    question: result.data.question,
-    options: result.data.options,
-    is_public: result.data.is_public,
-    allow_multiple: result.data.allow_multiple,
-    admin_token,
-    admin_password,
-    expires_at: expiresAt.toISOString(),
-  });
+export async function createPoll(
+  input: NewPoll,
+): Promise<Failure | { adminPath: string }> {
+  const { data, error: invalid } = NewPoll.safeParse(input);
+  if (invalid) return { error: invalid.issues[0].message };
 
-  if (error) {
-    console.error("Error creating poll:", error);
-    return { error: "Failed to create poll" };
-  }
+  const { data: poll, error } = await database()
+    .from("polls")
+    .insert({
+      slug: nanoid(8),
+      question: data.question,
+      options: data.options,
+      is_public: data.isPublic,
+      allow_multiple: data.allowMultiple,
+      admin_token: nanoid(16),
+      admin_password: data.password
+        ? await bcrypt.hash(data.password, 10)
+        : null,
+      expires_at: new Date(Date.now() + data.hours * HOUR).toISOString(),
+    })
+    .select()
+    .single<StoredPoll>();
+  if (error) return { error: explain(error) };
 
-  return { slug, admin_token };
+  if (poll.admin_password) await rememberAdmin(poll);
+  return { adminPath: `/p/${poll.slug}/admin?token=${poll.admin_token}` };
 }
 
-/** Returns why access is refused, or null when it is allowed. */
-async function checkAdminAccess(
+export type VoteAnswer = {
+  error?: string;
+  /** The options that count for this browser. */
+  choices?: number[];
+  /** The result, when the voter may see it. */
+  live?: Live;
+  ended?: boolean;
+};
+
+const Ballot = z.uuid();
+const Choices = z.array(z.number().int().min(0).max(49)).max(50);
+
+/**
+ * `ballot` is a random ID that comes with the page and becomes the voter's
+ * cookie, so sending one page twice at the same moment is still one voter.
+ */
+export async function vote(
   slug: string,
-  admin_token?: string | null,
-  password?: string | null,
-): Promise<string | null> {
-  const supabase = createServiceClient();
+  ballot: string,
+  choices: number[],
+): Promise<VoteAnswer> {
+  if (
+    !Ballot.safeParse(ballot).success ||
+    !Choices.safeParse(choices).success
+  ) {
+    return {
+      error: "That vote could not be read. Reload the page and try again.",
+    };
+  }
+  if (choices.length === 0) return { error: "Pick an answer first." };
 
-  // Service-role client can read admin_token and admin_password
-  const { data: poll, error } = await supabase
-    .from("polls")
-    .select("slug, admin_token, admin_password")
-    .eq("slug", slug)
-    .single();
+  const poll = await findPoll(slug);
+  if (!poll) return { error: "This poll was deleted." };
 
-  if (error || !poll) return "Unauthorized";
+  const voter = (await readVoter()) ?? ballot;
+  const outcome = await castVote(slug, voter, choices);
+  const live = poll.is_public ? await countVotes(poll) : undefined;
 
-  const hasToken = !!admin_token && poll.admin_token === admin_token;
+  switch (outcome) {
+    case "counted":
+      await rememberVoter(slug, voter);
+      return { choices, live };
+    case "already_voted":
+      await rememberVoter(slug, voter);
+      return {
+        choices: (await findVote(poll, voter)) ?? [],
+        live,
+        error: "This browser already voted. The first vote counts.",
+      };
+    case "ended":
+      return {
+        ended: true,
+        live,
+        error: "This poll ended before your vote arrived.",
+      };
+    case "not_found":
+      return { error: "This poll was deleted." };
+    case "invalid":
+      return {
+        error:
+          "Those answers do not fit this poll. Reload the page and try again.",
+      };
+  }
+}
 
-  // Without a password, the admin link is the only key
-  if (!poll.admin_password) return hasToken ? null : "Unauthorized";
-
-  // With a password, the admin link alone is not enough
-  if (!password) return "Unauthorized";
+export async function unlock(
+  slug: string,
+  token: string | null,
+  password: string,
+): Promise<Failure | { ok: true }> {
+  const poll = await findPoll(slug);
+  if (!poll?.admin_password) return { error: "This poll has no password." };
 
   // Attempts without the admin link are counted apart, so someone who only
   // knows the poll cannot lock out the owner who has the link
-  const attemptsKey = `${poll.slug}:${hasToken ? "link" : "no-link"}`;
-  if (!takePasswordAttempt(attemptsKey)) return TOO_MANY_ATTEMPTS;
+  const attempts = `${poll.slug}:${poll.admin_token === token ? "link" : "no-link"}`;
+  if (!takePasswordAttempt(attempts)) return { error: TOO_MANY_ATTEMPTS };
+  if (!(await bcrypt.compare(password, poll.admin_password)))
+    return { error: "That is not the password." };
 
-  const isValid = await bcrypt.compare(password, poll.admin_password);
-  if (!isValid) return "Incorrect password";
-
-  clearPasswordAttempts(attemptsKey);
-  return null;
+  clearPasswordAttempts(attempts);
+  await rememberAdmin(poll);
+  return { ok: true };
 }
 
-export async function verifyPasswordAction(
-  slug: string,
-  admin_token: string | null,
-  password: string,
-) {
-  const denied = await checkAdminAccess(slug, admin_token, password);
-  if (denied) return { error: denied };
+const NOT_ALLOWED = "You need this poll's admin link or password to do that.";
 
-  return { success: true };
+/** Moves the end of a poll. An ended poll opens again from now. */
+export async function extendPoll(
+  slug: string,
+  token: string | null,
+  days: 1 | 7,
+): Promise<Failure | Live> {
+  const poll = await findPoll(slug);
+  if (!poll || !(await isAdmin(poll, token))) return { error: NOT_ALLOWED };
+  if (days !== 1 && days !== 7)
+    return { error: "A poll can be extended by 1 or 7 days." };
+
+  const now = Date.now();
+  const from = Math.max(now, new Date(poll.expires_at).getTime());
+  return moveEnd(poll, Math.min(from + days * 24 * HOUR, now + LONGEST));
 }
 
-export async function endPollAction(
+export async function endPoll(
   slug: string,
-  admin_token?: string | null,
-  password?: string | null,
-) {
-  const denied = await checkAdminAccess(slug, admin_token, password);
-  if (denied) return { error: denied };
+  token: string | null,
+): Promise<Failure | Live> {
+  const poll = await findPoll(slug);
+  if (!poll || !(await isAdmin(poll, token))) return { error: NOT_ALLOWED };
+  return moveEnd(poll, Date.now());
+}
 
-  const supabase = createServiceClient();
-  const { error } = await supabase
+async function moveEnd(
+  poll: StoredPoll,
+  time: number,
+): Promise<Failure | Live> {
+  const endsAt = new Date(time).toISOString();
+  const { error } = await database()
     .from("polls")
-    .update({ expires_at: new Date().toISOString() })
-    .eq("slug", slug);
-
-  if (error) return { error: "Failed to end poll" };
-
-  revalidatePath(`/p/${slug}`);
-  return { success: true };
+    .update({ expires_at: endsAt })
+    .eq("id", poll.id);
+  return error
+    ? { error: explain(error) }
+    : countVotes({ ...poll, expires_at: endsAt });
 }
 
-export async function extendPollAction(
+/** Deletes the poll and, with it, every vote. */
+export async function deletePoll(
   slug: string,
-  days: number,
-  admin_token?: string | null,
-  password?: string | null,
-) {
-  const denied = await checkAdminAccess(slug, admin_token, password);
-  if (denied) return { error: denied };
-
-  const supabase = createServiceClient();
-  const { data: poll } = await supabase
-    .from("polls")
-    .select("expires_at")
-    .eq("slug", slug)
-    .single();
-
-  if (!poll) return { error: "Poll not found" };
-
-  const now = new Date();
-  // Ensure we don't extend past 14 days from NOW
-  const maxExpires = new Date(now);
-  maxExpires.setDate(maxExpires.getDate() + 14);
-
-  // A poll that has already ended reopens from now, not from when it ended
-  const currentExpires = poll.expires_at ? new Date(poll.expires_at) : now;
-  const newExpires = new Date(currentExpires > now ? currentExpires : now);
-  newExpires.setDate(newExpires.getDate() + days);
-
-  const finalExpires = newExpires > maxExpires ? maxExpires : newExpires;
-
-  const { error } = await supabase
-    .from("polls")
-    .update({ expires_at: finalExpires.toISOString() })
-    .eq("slug", slug);
-
-  if (error) return { error: "Failed to extend poll" };
-
-  revalidatePath(`/p/${slug}`);
-  return { success: true, expires_at: finalExpires.toISOString() };
-}
-
-export async function deletePollAction(
-  slug: string,
-  admin_token?: string | null,
-  password?: string | null,
-) {
-  const denied = await checkAdminAccess(slug, admin_token, password);
-  if (denied) return { error: denied };
-
-  const supabase = createServiceClient();
-  const { error } = await supabase.from("polls").delete().eq("slug", slug);
-  if (error) return { error: "Failed to delete poll" };
-
-  return { success: true };
+  token: string | null,
+): Promise<Failure | { ok: true }> {
+  const poll = await findPoll(slug);
+  if (!poll || !(await isAdmin(poll, token))) return { error: NOT_ALLOWED };
+  const { error } = await database().from("polls").delete().eq("id", poll.id);
+  return error ? { error: explain(error) } : { ok: true };
 }

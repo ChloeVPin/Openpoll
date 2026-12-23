@@ -1,70 +1,44 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import Link from "next/link";
+import { Logo } from "@/components/logo";
 import "./globals.css";
-import { Providers } from "@/components/providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-});
+const description =
+  "Ask a question, share the link and watch the answers come in. No account.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
-  title: "Open Poll - Free, Real-Time Minimalist Polling",
-  description:
-    "Create a poll, share the link and watch the results update live. Open source, with no sign up.",
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
+  title: { default: "Openpoll", template: "%s" },
+  description,
   openGraph: {
-    title: "Open Poll - Free, Real-Time Minimalist Polling",
-    description:
-      "Create a poll, share the link and watch the results update live. Open source, with no sign up.",
-    siteName: "Open Poll",
+    siteName: "Openpoll",
     type: "website",
-    images: [
-      {
-        url: "/opengraph-image?v=3",
-        width: 1200,
-        height: 630,
-      },
-    ],
+    title: "Openpoll",
+    description,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Open Poll - Free, Real-Time Minimalist Polling",
-    description:
-      "Create a poll, share the link and watch the results update live. Open source, with no sign up.",
-    images: ["/opengraph-image?v=3"],
-  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-full flex flex-col selection:bg-primary selection:text-primary-foreground">
-        <Providers>
-          {children}
-        </Providers>
+    <html lang="en">
+      <body>
+        <div className="mx-auto grid max-w-2xl gap-6 px-3 pb-16 sm:px-6">
+          <header className="flex px-5 pt-5 sm:px-10 sm:pt-12">
+            <Link
+              href="/"
+              className="flex items-center gap-2 rounded-control text-row font-semibold tracking-[-0.01em]"
+            >
+              <Logo className="h-6" />
+              Openpoll
+            </Link>
+          </header>
+          <main className="grid gap-6">{children}</main>
+        </div>
       </body>
     </html>
   );

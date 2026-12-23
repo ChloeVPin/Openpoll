@@ -1,52 +1,30 @@
-import { Metadata } from "next";
-import { createServiceClient } from "@/lib/supabase/server";
+import type { Metadata, ResolvingMetadata } from "next";
+import { findPoll } from "@/lib/polls";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-  children: React.ReactNode;
-};
+type Props = { params: Promise<{ slug: string }>; children: React.ReactNode };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const supabase = createServiceClient();
+export async function generateMetadata(
+  { params }: Props,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const poll = await findPoll((await params).slug);
+  if (!poll) return { title: "Poll not found" };
 
-  const { data: poll } = await supabase
-    .from("polls")
-    .select("question")
-    .eq("slug", slug)
-    .single();
-
-  const title = poll?.question
-    ? `${poll.question} - Open Poll`
-    : "Open Poll - Free, Real-Time Minimalist Polling";
-  const description =
-    "Cast your vote and see the results live. No sign up required.";
-
+  const text = { title: poll.question, description: poll.options.join(", ") };
+  const { openGraph, twitter } = await parent;
   return {
-    title,
-    description,
+    ...text,
+    robots: { index: false }, // Polls are for people who were given the link
     openGraph: {
-      title,
-      description,
-      siteName: "Open Poll",
+      ...text,
+      siteName: "Openpoll",
       type: "website",
-      images: [
-        {
-          url: `/p/${slug}/opengraph-image?v=3`,
-          width: 1200,
-          height: 630,
-        },
-      ],
+      images: openGraph?.images,
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [`/p/${slug}/opengraph-image?v=3`],
-    },
+    twitter: { ...text, card: "summary_large_image", images: twitter?.images },
   };
 }
 
 export default function PollLayout({ children }: Props) {
-  return <>{children}</>;
+  return children;
 }

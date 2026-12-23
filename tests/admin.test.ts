@@ -1,213 +1,176 @@
-import bcrypt from "bcryptjs";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import {
-  deletePollAction,
-  endPollAction,
-  extendPollAction,
-  verifyPasswordAction,
-} from "@/app/actions";
+import { afterEach, expect, test, vi } from "vitest";
+import { Browser } from "./browser";
 
-type Row = {
-  slug: string;
-  admin_token: string;
-  admin_password: string | null;
-  expires_at: string | null;
-};
-
-const db = vi.hoisted(() => ({ polls: [] as unknown[] }));
-const polls = db.polls as Row[];
-
-vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
-
-// Stands in for the few Supabase calls the admin actions make
-vi.mock("@/lib/supabase/server", () => ({
-  createServiceClient: () => ({
-    from: () => {
-      const rows = db.polls as Row[];
-      const find = (slug: string) => rows.find((row) => row.slug === slug);
-      return {
-        select: () => ({
-          eq: (_: string, slug: string) => ({
-            single: async () => ({ data: find(slug) ?? null, error: null }),
-          }),
-        }),
-        update: (values: Partial<Row>) => ({
-          eq: async (_: string, slug: string) => {
-            Object.assign(find(slug) ?? {}, values);
-            return { error: null };
-          },
-        }),
-        delete: () => ({
-          eq: async (_: string, slug: string) => {
-            rows.splice(rows.findIndex((row) => row.slug === slug), 1);
-            return { error: null };
-          },
-        }),
-      };
-    },
-  }),
-}));
-
-const NOW = new Date("2026-03-10T12:00:00Z");
-const TOKEN = "the-admin-token";
 const PASSWORD = "correct horse";
-const TOO_MANY = "Too many password attempts. Try again in 15 minutes.";
+const TOO_MANY = {
+  error: "Too many password attempts. Try again in 15 minutes.",
+};
+const WRONG = { error: "That is not the password." };
+const NOT_ALLOWED = {
+  error: expect.stringContaining("admin link or password"),
+};
+const OK = { ok: true };
 
-const daysFromNow = (days: number) =>
-  new Date(NOW.getTime() + days * 24 * 60 * 60 * 1000).toISOString();
+const owner = new Browser();
+const isOpen = async (slug: string) =>
+  !(await new Browser().vote(slug, [0])).error;
 
-let nextSlug = 0;
-
-/** Adds a poll with its own slug, so attempts in one test do not count in another. */
-function addPoll(values: Partial<Row> = {}) {
-  const poll: Row = {
-    slug: `poll-${nextSlug++}`,
-    admin_token: TOKEN,
-    admin_password: null,
-    expires_at: daysFromNow(1),
-    ...values,
-  };
-  polls.push(poll);
-  return poll;
+/** Checks an end time, give or take the seconds a test needs. */
+function expectDaysFromNow(result: object, days: number) {
+  const { endsAt } = result as { endsAt: string };
+  expect((new Date(endsAt).getTime() - Date.now()) / 86_400_000).toBeCloseTo(
+    days,
+    2,
+  );
 }
-
-const addLockedPoll = () =>
-  addPoll({ admin_password: bcrypt.hashSync(PASSWORD, 4) });
-
-beforeEach(() => {
-  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
-  polls.length = 0;
-});
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
 test("without a password, the admin link is enough", async () => {
-  const poll = addPoll();
+  const { slug, token } = await owner.create();
 
-  expect(await endPollAction(poll.slug, TOKEN)).toEqual({ success: true });
-  expect(poll.expires_at).toBe(NOW.toISOString());
+  expectDaysFromNow(await new Browser().end(slug, token), 0);
+  expect(await isOpen(slug)).toBe(false);
+  expect(await new Browser().delete(slug, token)).toEqual(OK);
+  expect((await new Browser().live(slug)).status).toBe(404);
 });
 
-test("without a password, a wrong or missing token is refused", async () => {
-  const poll = addPoll();
+test("a wrong or missing token is refused", async () => {
+  const { slug } = await owner.create();
 
   for (const token of ["wrong", "", null]) {
-    expect(await deletePollAction(poll.slug, token)).toEqual({
-      error: "Unauthorized",
-    });
+    expect(await owner.end(slug, token)).toEqual(NOT_ALLOWED);
+    expect(await owner.extend(slug, token, 1)).toEqual(NOT_ALLOWED);
+    expect(await owner.delete(slug, token)).toEqual(NOT_ALLOWED);
   }
-  expect(polls).toHaveLength(1);
+  expect(await isOpen(slug)).toBe(true);
 });
 
-test("with a password, the admin link alone is refused by every action", async () => {
-  const poll = addLockedPoll();
-  const before = { ...poll };
-  const refused = { error: "Unauthorized" };
+test("with a password, the admin link alone is refused", async () => {
+  const { slug, token } = await owner.create({
+    password: PASSWORD,
+    isPublic: false,
+  });
+  const thief = new Browser();
 
-  expect(await endPollAction(poll.slug, TOKEN)).toEqual(refused);
-  expect(await extendPollAction(poll.slug, 1, TOKEN)).toEqual(refused);
-  expect(await deletePollAction(poll.slug, TOKEN)).toEqual(refused);
-  expect(polls).toEqual([before]);
+  expect(await thief.end(slug, token)).toEqual(NOT_ALLOWED);
+  expect(await thief.extend(slug, token, 1)).toEqual(NOT_ALLOWED);
+  expect(await thief.delete(slug, token)).toEqual(NOT_ALLOWED);
+  expect((await thief.live(slug, token)).status).toBe(403);
+  expect(await isOpen(slug)).toBe(true);
 });
 
-test("the right password is accepted, with or without the admin link", async () => {
-  const poll = addLockedPoll();
+test("the password opens the poll, with or without the admin link", async () => {
+  const { slug, token } = await owner.create({
+    password: PASSWORD,
+    isPublic: false,
+  });
 
-  expect(await verifyPasswordAction(poll.slug, null, PASSWORD)).toEqual({
-    success: true,
-  });
-  expect(await deletePollAction(poll.slug, TOKEN, PASSWORD)).toEqual({
-    success: true,
-  });
-  expect(polls).toHaveLength(0);
+  for (const link of [token, null]) {
+    const browser = new Browser();
+    expect(await browser.unlock(slug, link, PASSWORD)).toEqual(OK);
+    expect((await browser.live(slug, link ?? undefined)).status).toBe(200);
+    expectDaysFromNow(await browser.extend(slug, link, 1), link ? 2 : 3);
+  }
+});
+
+test("whoever sets a password does not have to type it again right away", async () => {
+  const { slug, token } = await owner.create({ password: PASSWORD });
+  expectDaysFromNow(await owner.end(slug, token), 0);
+});
+
+test("one poll's password does not open another poll", async () => {
+  const mine = await owner.create({ password: PASSWORD });
+  const other = await new Browser().create({ password: "something else" });
+  const browser = new Browser();
+  await browser.unlock(mine.slug, mine.token, PASSWORD);
+
+  expect(await browser.delete(other.slug, other.token)).toEqual(NOT_ALLOWED);
 });
 
 test("after five wrong passwords, even the right one waits 15 minutes", async () => {
-  const { slug } = addLockedPoll();
+  const { slug } = await owner.create({ password: PASSWORD });
+  const guesser = new Browser();
 
-  for (let i = 0; i < 5; i++) {
-    expect(await verifyPasswordAction(slug, null, `guess ${i}`)).toEqual({
-      error: "Incorrect password",
-    });
-  }
-  expect(await verifyPasswordAction(slug, null, PASSWORD)).toEqual({
-    error: TOO_MANY,
-  });
-  expect(await deletePollAction(slug, null, PASSWORD)).toEqual({
-    error: TOO_MANY,
-  });
+  for (let i = 0; i < 5; i++)
+    expect(await guesser.unlock(slug, null, `guess ${i}`)).toEqual(WRONG);
+  expect(await guesser.unlock(slug, null, PASSWORD)).toEqual(TOO_MANY);
 
-  vi.setSystemTime(NOW.getTime() + 15 * 60 * 1000);
-  expect(await verifyPasswordAction(slug, null, PASSWORD)).toEqual({
-    success: true,
-  });
+  vi.useFakeTimers({ now: Date.now() + 15 * 60 * 1000, toFake: ["Date"] });
+  expect(await guesser.unlock(slug, null, PASSWORD)).toEqual(OK);
 });
 
 test("guesses sent at the same time are limited too", async () => {
-  const { slug } = addLockedPoll();
-
+  const { slug } = await owner.create({ password: PASSWORD });
   const results = await Promise.all(
     Array.from({ length: 20 }, (_, i) =>
-      verifyPasswordAction(slug, null, `guess ${i}`),
+      new Browser().unlock(slug, null, `guess ${i}`),
     ),
   );
 
-  expect(results.filter((r) => r.error === "Incorrect password")).toHaveLength(
-    5,
-  );
-  expect(results.filter((r) => r.error === TOO_MANY)).toHaveLength(15);
+  expect(
+    results.filter(
+      (result) => "error" in result && result.error === WRONG.error,
+    ),
+  ).toHaveLength(5);
+  expect(
+    results.filter(
+      (result) => "error" in result && result.error === TOO_MANY.error,
+    ),
+  ).toHaveLength(15);
 });
 
 test("a stranger's guesses do not lock out the owner's admin link", async () => {
-  const { slug } = addLockedPoll();
+  const { slug, token } = await owner.create({ password: PASSWORD });
+  for (let i = 0; i < 6; i++)
+    await new Browser().unlock(slug, "wrong token", `guess ${i}`);
 
-  for (let i = 0; i < 6; i++) {
-    await verifyPasswordAction(slug, "wrong token", `guess ${i}`);
-  }
-
-  expect(await verifyPasswordAction(slug, null, PASSWORD)).toEqual({
-    error: TOO_MANY,
-  });
-  expect(await verifyPasswordAction(slug, TOKEN, PASSWORD)).toEqual({
-    success: true,
-  });
+  expect(await new Browser().unlock(slug, null, PASSWORD)).toEqual(TOO_MANY);
+  expect(await new Browser().unlock(slug, token, PASSWORD)).toEqual(OK);
 });
 
-test("the right password clears the count", async () => {
-  const { slug } = addLockedPoll();
+test("extending an ended poll opens it again from now", async () => {
+  const { slug, token } = await owner.create();
+  await owner.end(slug, token);
+  vi.useFakeTimers({ now: Date.now() + 5 * 86_400_000, toFake: ["Date"] }); // five days later
 
-  for (let round = 0; round < 3; round++) {
-    for (let i = 0; i < 4; i++) {
-      await verifyPasswordAction(slug, TOKEN, `guess ${i}`);
-    }
-    expect(await verifyPasswordAction(slug, TOKEN, PASSWORD)).toEqual({
-      success: true,
+  expectDaysFromNow(await owner.extend(slug, token, 1), 1);
+  expect(await isOpen(slug)).toBe(true);
+});
+
+test("extending an open poll adds to the time it has left, up to 14 days", async () => {
+  const { slug, token } = await owner.create({ hours: 48 });
+
+  expectDaysFromNow(await owner.extend(slug, token, 7), 9);
+  expectDaysFromNow(await owner.extend(slug, token, 7), 14);
+});
+
+test("a poll can only be extended by the steps on the page", async () => {
+  const { slug, token } = await owner.create();
+  for (const days of [-1, 0, 365, NaN]) {
+    expect(await owner.extend(slug, token, days as 1)).toEqual({
+      error: expect.stringContaining("1 or 7"),
     });
   }
 });
 
-test("extending an ended poll reopens it from now", async () => {
-  const poll = addPoll({ expires_at: daysFromNow(-5) });
-
-  expect(await extendPollAction(poll.slug, 1, TOKEN)).toEqual({
-    success: true,
-    expires_at: daysFromNow(1),
+test("polls that make no sense are not created", async () => {
+  expect(await owner.submit({ question: "  \n " })).toEqual({
+    error: "Write a question first.",
   });
-  expect(poll.expires_at).toBe(daysFromNow(1));
-});
-
-test("extending an open poll adds to the time it has left", async () => {
-  const poll = addPoll({ expires_at: daysFromNow(2) });
-
-  await extendPollAction(poll.slug, 7, TOKEN);
-  expect(poll.expires_at).toBe(daysFromNow(9));
-});
-
-test("a poll cannot be extended past 14 days from now", async () => {
-  const poll = addPoll({ expires_at: daysFromNow(10) });
-
-  await extendPollAction(poll.slug, 7, TOKEN);
-  expect(poll.expires_at).toBe(daysFromNow(14));
+  expect(await owner.submit({ options: ["Only one"] })).toEqual({
+    error: "Add at least two answers.",
+  });
+  expect(await owner.submit({ options: ["Same", " Same "] })).toEqual({
+    error: "Two answers are the same.",
+  });
+  expect(await owner.submit({ options: ["Yes", "x".repeat(101)] })).toEqual({
+    error: "One of the answers is too long.",
+  });
+  expect(await owner.submit({ password: "x".repeat(73) })).toEqual({
+    error: "Use a shorter password.",
+  });
+  expect(await owner.submit({ hours: 24 * 15 })).toHaveProperty("error");
 });
